@@ -93,6 +93,8 @@ typedef struct {
     const uint8_t *arguments;
     size_t argument_size;
     int descriptors;
+    // The request's one B (out, map-alias) buffer when it has exactly that and no other descriptor: friends 10110's picture
+    uint64_t out_address, out_size;
 } sf_friend_request;
 static int sf_friend_parse(const uint8_t *bytes,size_t size,int domain,sf_friend_request *request) {
     if(!bytes||size<0x40||size>0x1000||!domain)return 0;
@@ -106,7 +108,13 @@ static int sf_friend_parse(const uint8_t *bytes,size_t size,int domain,sf_friend
         if(words>(size-cursor)/4)return 0;cursor+=words*4;
     }
     size_t descriptors=nx*8+(na+nb+nw)*12;
-    if(descriptors>size-cursor)return 0;cursor+=descriptors;
+    if(descriptors>size-cursor)return 0;
+    uint64_t out_address=0,out_size=0;
+    if(!nx&&!na&&nb==1&&!nw) {   // HIPC buffer descriptor: size low 32, address low 32, then address bits 36-38 (2-4), size 32-35 (24-27), address 32-35 (28-31)
+        const uint8_t *b=bytes+cursor;uint32_t w0=sf_u32(b),w1=sf_u32(b+4),w2=sf_u32(b+8);
+        out_size=w0|(uint64_t)(w2>>24&15)<<32;out_address=w1|(uint64_t)(w2>>28&15)<<32|(uint64_t)(w2>>2&7)<<36;
+    }
+    cursor+=descriptors;
     size_t words=h1&0x3ff;if(words>(size-cursor)/4)return 0;
     size_t end=cursor+words*4,cm=(cursor+15)&~(size_t)15;
     if(cm>end||end-cm<16)return 0;
@@ -120,7 +128,8 @@ static int sf_friend_parse(const uint8_t *bytes,size_t size,int domain,sf_friend
     size_t header=cm+16;
     if(sf_u32(bytes+header)!=0x49434653||sf_u32(bytes+header+4)>1)return 0;
     *request=(sf_friend_request){.type=type,.version=sf_u32(bytes+header+4),.command=sf_u32(bytes+header+8),.object=id,
-        .arguments=bytes+header+16,.argument_size=data_size-16,.descriptors=nx||na||nb||nw||((h1>>10)&15)||(h1>>31)};
+        .arguments=bytes+header+16,.argument_size=data_size-16,.descriptors=nx||na||nb||nw||((h1>>10)&15)||(h1>>31),
+        .out_address=((h1>>10)&15)||(h1>>31)?0:out_address,.out_size=((h1>>10)&15)||(h1>>31)?0:out_size};
     return 1;
 }
 static uint32_t sf_friend_reply(uint8_t *bytes,size_t size,const sf_friend_request *request,
@@ -151,14 +160,20 @@ static uint32_t sf_friend_send(sf_friend_domain *domain,int converted,uint8_t *b
     sf_friend_request request;
     if(!sf_friend_parse(bytes,size,converted,&request))return 0xe401u;
     if(request.close){uint32_t result=sf_friend_close_object(domain,request.object);memset(bytes,0,size);return result;}
-    uint32_t result=RES_FAIL,child=0,handle=0;uint8_t available=0;size_t output_size=0;
+    uint32_t result=RES_FAIL,child=0,handle=0;uint8_t available=0;size_t output_size=0;int32_t image_size=0;
     if(request.object==1) {
         if(!request.descriptors&&!request.argument_size&&request.command==0)result=sf_friend_create(domain,&child);
         else if(request.command!=0)sf_friend_unsupported(request.command);
     } else {
         sf_friend_object *object=sf_friend_find(domain,request.object);
         if(object) {
-            if(!request.descriptors) {
+            if(request.command==10110&&request.out_address&&request.argument_size>=24) {
+                // GetFriendProfileImage(out i32 size, Uid, friend ID, B buffer): the friend's picture by the ID the list gave it (its BAAS ID
+                // or PID, dm_nextendo_friends_list), fetched by its provider PID. A friend without one answers success with size 0, as the
+                // service does; Super Mario Bros. Wonder showed a blank circle for every friend while the host refused the command
+                result=dm_nextendo_friend_image(request.arguments,request.arguments+16,(uint8_t *)(uintptr_t)request.out_address,request.out_size,&image_size);
+                if(!result)output_size=4;
+            } else if(!request.descriptors) {
                 if(request.command==0&&!request.argument_size) {
                     pthread_mutex_lock(&object->lock);
                     if(!object->closed)result=hle_service_event_copy(object->completion,&handle);
@@ -176,11 +191,11 @@ static uint32_t sf_friend_send(sf_friend_domain *domain,int converted,uint8_t *b
                 } else if(request.argument_size==16&&request.command==10121) {
                     uint8_t uid[16];memcpy(uid,request.arguments,16);result=sf_friend_ensure(object,uid);
                 } else if(request.command!=0&&request.command!=1&&request.command!=10120&&request.command!=10121)sf_friend_unsupported(request.command);
-            }
+            } else sf_friend_unsupported(request.command);   // a request with buffers this bridge does not take: it used to fail without a line
             sf_friend_object_release(object);
         }
     }
     // Metadata only: no user IDs, handles, addresses or raw IPC bytes.
     sf_friend_trace(request.object,request.command,result);
-    return sf_friend_reply(bytes,size,&request,result,&available,output_size,child,handle);
+    return sf_friend_reply(bytes,size,&request,result,request.command==10110?(const void *)&image_size:(const void *)&available,output_size,child,handle);
 }

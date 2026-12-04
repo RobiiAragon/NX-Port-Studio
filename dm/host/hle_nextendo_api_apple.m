@@ -180,6 +180,49 @@ static uint32_t api_request(const char *resource, const uint8_t *body, size_t bo
     return valid ? 0 : DM_ACCOUNT_FAIL;
 } }
 
+// A player's profile picture: GET /api/avatar?pid=<decimal PID> answers the account's picture as a JPEG. It is public by PID, so the request
+// carries no Authorization, only the app's public client ID (Info.plist DMNextendoClientID, pack_app.py), which the provider asks of every
+// application. The provider keeps the picture a Switch, the website or an emulator set (its profile "image"); the reference client fills
+// account LoadProfileImage and friends GetFriendProfileImage from the same place. Each PID is fetched once per process: a picture, or none
+// (404, a failed request or a body that is not a JPEG) until the next start. The answer is at most AVATAR_MAX, the largest picture a guest
+// asks for (nn::account's 128 KiB profile image).
+enum { AVATAR_MAX = 0x20000 };
+uint32_t dm_nextendo_avatar(uint64_t pid, uint8_t *output, size_t capacity, size_t *output_size) { @autoreleasepool {
+    if (output_size) *output_size = 0;
+    if (!pid || !output_size) return DM_ACCOUNT_FAIL;
+    static pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER; static NSMutableDictionary<NSNumber *, NSData *> *cache;
+    pthread_mutex_lock(&mutex); if (!cache) cache = [NSMutableDictionary new]; NSData *known = cache[@(pid)]; pthread_mutex_unlock(&mutex);
+    if (!known) {
+        NSURL *endpoint = [NSURL URLWithString:[NSString stringWithFormat:@"https://nextendo.network/api/avatar?pid=%llu", (unsigned long long)pid]];
+        NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:endpoint];
+        request.HTTPMethod = @"GET"; request.timeoutInterval = 8;
+        [request setValue:@"NX-Port-Studio" forHTTPHeaderField:@"User-Agent"];
+        [request setValue:@"image/jpeg" forHTTPHeaderField:@"Accept"];
+        id client = NSBundle.mainBundle.infoDictionary[@"DMNextendoClientID"];
+        if ([client isKindOfClass:NSString.class] && [client length]) [request setValue:client forHTTPHeaderField:@"X-Nextendo-Client-Id"];
+        NSURLSessionConfiguration *configuration = NSURLSessionConfiguration.ephemeralSessionConfiguration;
+        configuration.HTTPCookieStorage = nil; configuration.HTTPShouldSetCookies = NO; configuration.URLCredentialStorage = nil;
+        configuration.requestCachePolicy = NSURLRequestReloadIgnoringLocalCacheData; configuration.timeoutIntervalForResource = 10;
+        DmNextendoApiTransfer *transfer = [DmNextendoApiTransfer new];
+        NSURLSession *session = [NSURLSession sessionWithConfiguration:configuration delegate:transfer delegateQueue:nil];
+        NSURLSessionDataTask *task = [session dataTaskWithRequest:request]; [task resume];
+        dm_guest_host_wait_begin(); long timed_out = dispatch_semaphore_wait(transfer.completed, dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC)); dm_guest_host_wait_end();
+        if (timed_out) [task cancel];
+        [transfer.lock lock];
+        unsigned status = !timed_out && transfer.status >= 100 && transfer.status <= 599 ? (unsigned)transfer.status : 0;
+        const uint8_t *bytes = transfer.data.bytes; NSUInteger length = transfer.data.length;
+        BOOL jpeg = !timed_out && !transfer.failed && status == 200 && length >= 4 && length <= AVATAR_MAX && bytes[0] == 0xFF && bytes[1] == 0xD8;
+        known = jpeg ? [transfer.data copy] : [NSData data];
+        [transfer.lock unlock]; [session finishTasksAndInvalidate];
+        dm_account_trace_api(DM_ACCOUNT_API_AVATAR, status);
+        pthread_mutex_lock(&mutex); cache[@(pid)] = known; pthread_mutex_unlock(&mutex);
+    }
+    if (!known.length) return DM_ACCOUNT_FAIL;
+    *output_size = known.length;
+    if (!output || known.length > capacity) return DM_ACCOUNT_FAIL;
+    memcpy(output, known.bytes, known.length); return 0;
+} }
+
 uint32_t dm_nextendo_api_request(const char *resource, const uint8_t *body, size_t body_size,
     uint8_t *output, size_t capacity, size_t *output_size) {
     return api_request(resource,body,body_size,output,capacity,output_size,nil,0,false);

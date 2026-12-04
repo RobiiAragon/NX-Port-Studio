@@ -19,6 +19,8 @@ uint32_t dm_nextendo_friends_list(int *count,void *output,const void *uid,int of
 uint32_t dm_nextendo_friends_update(void *output,const void *uid,const uint64_t *ids,int count);
 uint32_t dm_nextendo_friends_ensure(const void *uid);
 uint32_t dm_nextendo_friends_available(uint8_t *available,const void *uid);
+// A friend's profile picture into the guest buffer, by the ID dm_nextendo_friends_list gave it; *size is 0 when the friend has none.
+uint32_t dm_nextendo_friend_image(const void *uid,const void *friend_id,uint8_t *buffer,uint64_t capacity,int32_t *size);
 uint32_t dm_nextendo_presence_initialize(void *object,const void *uid);
 uint32_t dm_nextendo_presence_commit(const void *object);
 uint32_t dm_nextendo_social_publish(unsigned status,const uint8_t *app_field,size_t size);

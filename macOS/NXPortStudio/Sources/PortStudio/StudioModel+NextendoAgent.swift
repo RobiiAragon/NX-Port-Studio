@@ -40,10 +40,15 @@ extension StudioModel {
     /// launchd keeps a launch constraint on the code that was registered, so after
     /// Studio is updated the new agent is refused to start (exit 78) until it is
     /// registered again. Studio remembers which agent it registered and renews it.
+    /// With the agent unchanged, it registers the installed ports instead: a port
+    /// installed or rebuilt outside Studio (the NSP script's `--platform mac-app`)
+    /// would otherwise sign in by itself and ask for Keychain access.
     func renewNextendoAgentIfUpdated() async {
         refreshNextendoAgentState()
-        guard nextendoAgentState == .on, !isChangingNextendoAgent, let current = bundledAgentCDHash,
-              UserDefaults.standard.string(forKey: Self.registeredAgentKey) != current else { return }
+        guard nextendoAgentState == .on, !isChangingNextendoAgent, let current = bundledAgentCDHash else { return }
+        guard UserDefaults.standard.string(forKey: Self.registeredAgentKey) != current else {
+            await registerInstalledPortsWithNextendoAgent(); return
+        }
         isChangingNextendoAgent = true
         defer { isChangingNextendoAgent = false; refreshNextendoAgentState() }
         do {

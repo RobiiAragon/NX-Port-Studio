@@ -323,6 +323,13 @@ static void controls_apply_changed(void) {
 // AppKit reports a refused fullscreen request only to the window delegate (there is no notification for it)
 static void (^g_fs_failed)(void);
 @interface DmWinDelegate : NSObject <NSWindowDelegate> @end
+// The game window of a DM_WINDOW_TOP host (a run another process drives): it never becomes key or main, so a click on it leaves the keyboard with
+// the app the person is using, and its input comes from DM_KEYS / DM_CTL alone
+@interface DmTopWindow : NSWindow @end
+@implementation DmTopWindow
+- (BOOL)canBecomeKeyWindow { return NO; }
+- (BOOL)canBecomeMainWindow { return NO; }
+@end
 @implementation DmWinDelegate
 - (void)windowDidFailToEnterFullScreen:(NSWindow *)w { (void)w; if (g_fs_failed) g_fs_failed(); }
 @end
@@ -1211,8 +1218,10 @@ void front_run(void (*guest)(void)) {
         const char *size = getenv("DM_WINDOW_SIZE"); int width, height; char extra;
         if (size && sscanf(size, "%dx%d%c", &width, &height, &extra) == 2 && width >= 320 && height >= 240 && width <= 8192 && height <= 8192)
             r.size = NSMakeSize(width, height);
-        NSWindow *win = [[NSWindow alloc] initWithContentRect:r
-                                                    styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable
+        int top = getenv("DM_WINDOW_TOP") && atoi(getenv("DM_WINDOW_TOP"));
+        // DM_WINDOW_TOP: no minimize button either (a minimized window presents nothing, and the host takes screenshots at its presents)
+        NSWindow *win = [[(top ? [DmTopWindow class] : [NSWindow class]) alloc] initWithContentRect:r
+                                                    styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | (top ? 0 : NSWindowStyleMaskMiniaturizable) | NSWindowStyleMaskResizable
                                                       backing:NSBackingStoreBuffered defer:NO];
         win.title = @DM_GAME_NAME;   // the game profile's name (game name label)
         // Fullscreen: without FullScreenPrimary the green button only zooms the window. The present path already scales
@@ -1234,15 +1243,18 @@ void front_run(void (*guest)(void)) {
         }
         v.layer = g_layer; [(DmGameView *)v fitDrawable];
         [win center];
-        [win makeKeyAndOrderFront:nil];
+        // A host another process starts (scripts/regress.py, scripts/online_check.py) is usually not activated (its focus state stays 2), so its window opened wherever it landed in
+        // the window order, and behind another app's window macOS fires its display link about once a second: Breath of the Wild stepped up to 3 vsyncs at boot and never came back
+        // (20 fps runs). DM_WINDOW_TOP=1 orders it in front without activation and keeps it above other apps' windows; the log names every change of the window's visibility either way.
+        // Without activation means it never asks for it: when the starting process is the active app (a tool run from the terminal or an agent), macOS grants the request, and the
+        // window took the keyboard from the person working beside the run (online_check.py's first runs: their typing reached the game's menus). A click on the window made it key
+        // as well, so it is a DmTopWindow, which never becomes key, and it stays on every Space (a Space switch hid it: no presents, no screenshots)
+        if (!top) [win makeKeyAndOrderFront:nil];
         screen_refresh(win.screen ?: NSScreen.mainScreen);
         g_win = win;
         [(DmGameView *)v fitDrawable];
-        [NSApp activateIgnoringOtherApps:YES];
-        // A host another process starts (scripts/regress.py) is not activated (its focus state stays 2), so its window opened wherever it landed in the window order, and behind
-        // another app's window macOS fires its display link about once a second: Breath of the Wild stepped up to 3 vsyncs at boot and never came back (20 fps runs).
-        // DM_WINDOW_TOP=1 orders it in front without activation and keeps it above other apps' windows; the log names every change of the window's visibility either way
-        if (getenv("DM_WINDOW_TOP") && atoi(getenv("DM_WINDOW_TOP"))) { win.level = NSFloatingWindowLevel; [win orderFrontRegardless]; LOG("front end: window kept in front (DM_WINDOW_TOP)"); }
+        if (!top) [NSApp activateIgnoringOtherApps:YES];
+        else { win.level = NSFloatingWindowLevel; win.collectionBehavior = NSWindowCollectionBehaviorCanJoinAllSpaces; [win orderFrontRegardless]; LOG("front end: window kept in front, not activated (DM_WINDOW_TOP)"); }
         [[NSNotificationCenter defaultCenter] addObserverForName:NSWindowDidChangeOcclusionStateNotification object:win queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) {
             (void)n; static int vis = -1; int v = (win.occlusionState & NSWindowOcclusionStateVisible) != 0; if (v == vis) return; vis = v;
             mac_window_lifecycle(MAC_WINDOW_VISIBILITY, v);
