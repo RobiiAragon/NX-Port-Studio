@@ -1,0 +1,105 @@
+name: Studio release
+
+# Builds NX Port Studio for a published release, signs it with the project's Apple
+# certificate and attaches NX-Port-Studio-<version>-macOS-arm64.zip and SHA256SUMS to the
+# release. Studio's updater installs only an app signed by the same team as the running
+# one (docs/frontends.md, Updates), so this workflow never publishes an unsigned or ad-hoc
+# build: without the signing secrets it stops.
+#
+# Repository secrets it needs:
+#   MACOS_SIGNING_CERTIFICATE           the signing certificate and its private key, as a
+#                                       base64-encoded .p12 (base64 -i cert.p12 | pbcopy)
+#   MACOS_SIGNING_CERTIFICATE_PASSWORD  the .p12's password
+#   MACOS_SIGNING_IDENTITY              the identity codesign uses, for example
+#                                       "Developer ID Application: <name> (<team>)"
+#   MACOS_TEAM_ID                       the team those certificates belong to; the job
+#                                       checks the signed app against it
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build and attach to (for example v1.8.0)
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: studio-release-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  studio:
+    name: Sign and attach Studio
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+      - name: The release's version matches the app's
+        run: |
+          version="${TAG#v}"
+          app_version="$(sed -n 's:.*<key>CFBundleShortVersionString</key><string>\(.*\)</string>.*:\1:p' macOS/NXPortStudio/scripts/package_app.sh | tail -1)"
+          if [ "$version" != "$app_version" ]; then
+            echo "::error::Tag $TAG does not match CFBundleShortVersionString $app_version in package_app.sh"
+            exit 1
+          fi
+          case "$version" in *-*) echo "::error::Pre-releases are not offered to the updater"; exit 1 ;; esac
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Import the signing certificate
+        env:
+          CERTIFICATE: ${{ secrets.MACOS_SIGNING_CERTIFICATE }}
+          CERTIFICATE_PASSWORD: ${{ secrets.MACOS_SIGNING_CERTIFICATE_PASSWORD }}
+          IDENTITY: ${{ secrets.MACOS_SIGNING_IDENTITY }}
+          TEAM: ${{ secrets.MACOS_TEAM_ID }}
+        run: |
+          if [ -z "$CERTIFICATE" ] || [ -z "$CERTIFICATE_PASSWORD" ] || [ -z "$IDENTITY" ] || [ -z "$TEAM" ]; then
+            echo "::error::Signing secrets are missing (MACOS_SIGNING_CERTIFICATE, MACOS_SIGNING_CERTIFICATE_PASSWORD, MACOS_SIGNING_IDENTITY, MACOS_TEAM_ID). Studio's updater refuses unsigned builds, so nothing is published."
+            exit 1
+          fi
+          keychain="$RUNNER_TEMP/studio-signing.keychain-db"
+          keychain_password="$(uuidgen)"
+          printf '%s' "$CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/studio.p12"
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security import "$RUNNER_TEMP/studio.p12" -k "$keychain" -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$keychain_password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          rm -f "$RUNNER_TEMP/studio.p12"
+      - name: Package and sign
+        env:
+          CODE_SIGN_IDENTITY: ${{ secrets.MACOS_SIGNING_IDENTITY }}
+        run: |
+          bash macOS/NXPortStudio/scripts/package_app.sh "$RUNNER_TEMP/out/NX Port Studio.app"
+          python3 tools/maintainers/check_studio_package.py "$RUNNER_TEMP/out/NX Port Studio.app"
+      - name: The app is signed by the project's team
+        env:
+          TEAM: ${{ secrets.MACOS_TEAM_ID }}
+        run: |
+          app="$RUNNER_TEMP/out/NX Port Studio.app"
+          codesign --verify --deep --strict "$app"
+          signer="$(codesign -dv "$app" 2>&1 | sed -n 's/^TeamIdentifier=//p')"
+          if [ "$signer" != "$TEAM" ]; then
+            echo "::error::The app is not signed by MACOS_TEAM_ID"
+            exit 1
+          fi
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/out"
+          asset="NX-Port-Studio-$VERSION-macOS-arm64.zip"
+          ditto -c -k --sequesterRsrc --keepParent "NX Port Studio.app" "$asset"
+          shasum -a 256 "$asset" > SHA256SUMS
+          gh release upload "$TAG" "$asset" SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"
+      - name: Remove the signing keychain
+        if: always()
+        run: security delete-keychain "$RUNNER_TEMP/studio-signing.keychain-db" 2>/dev/null || true

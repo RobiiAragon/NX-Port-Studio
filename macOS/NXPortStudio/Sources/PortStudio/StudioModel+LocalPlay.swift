@@ -2,6 +2,28 @@ import Foundation
 import PortCore
 
 extension StudioModel {
+    /// The bridge runs for as long as Studio does, with no switch: it starts at launch and
+    /// starts again whenever it stops. After a failure (Local Network access denied, the
+    /// ports taken by another program) it waits longer between attempts, up to a minute,
+    /// and the error shows on the Environment screen until a start succeeds.
+    func keepLocalDiscoveryRelayRunning(every interval: Duration = .seconds(5), longest: Duration = .seconds(60)) async {
+        var wait = interval
+        while !Task.isCancelled {
+            await refreshLocalDiscoveryRelay()
+            if !localRelaySnapshot.isRunning && !isStartingLocalRelay && !isStoppingLocalRelay {
+                startLocalDiscoveryRelay()
+                await localRelayTask?.value
+            }
+            if localRelaySnapshot.isRunning {
+                localRelayError = nil
+                wait = interval
+            } else {
+                wait = min(wait * 2, longest)
+            }
+            do { try await Task.sleep(for: wait) } catch { return }
+        }
+    }
+
     func startLocalDiscoveryRelay() {
         guard !isStartingLocalRelay, !isStoppingLocalRelay, !localRelaySnapshot.isRunning else { return }
         localRelayOperationID = UUID()
