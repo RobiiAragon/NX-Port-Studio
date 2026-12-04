@@ -199,6 +199,7 @@ uint32_t dm_nextendo_avatar(uint64_t pid, uint8_t *output, size_t capacity, size
     pthread_mutex_lock(&mutex); if (!cache) cache = [NSMutableDictionary new]; NSData *known = cache[@(pid)]; pthread_mutex_unlock(&mutex);
     if (!known) {
         NSURL *endpoint = [NSURL URLWithString:[NSString stringWithFormat:@"https://nextendo.network/api/avatar?pid=%llu", (unsigned long long)pid]];
+        if (!endpoint) return DM_ACCOUNT_FAIL;
         NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:endpoint];
         request.HTTPMethod = @"GET"; request.timeoutInterval = 8;
         [request setValue:@"NX-Port-Studio" forHTTPHeaderField:@"User-Agent"];
