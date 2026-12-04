@@ -84,7 +84,7 @@ Known limits:
 - **Smash:** Quickplay rejects the connection as unstable, and a later spectating session disconnected.
 - **Splatoon 2 and 3:** the provider's matchmaking needs other players searching the same mode at the same time. Splatoon 3's server keeps the full count (8 for Turf War, 4 for Salmon Run) for 45 seconds and then lowers it, never below half (4 and 2). With few people online the queue can wait indefinitely, so Salmon Run with a friend is the quickest way to reach a match.
 - **Animal Crossing:** each device needs its own Nextendo account. My iPhone's online test ran on my home network; I have not had the iPhone visit an island or play with someone over the internet.
-- **Super Mario Bros. Wonder:** I have not finished a course with the other player, and I have not yet seen my profile picture on the other player's device.
+- **Super Mario Bros. Wonder:** I have not finished a course with the other player yet.
 - **iPhone:** Animal Crossing is the only game I have played online on iPhone. Mario Kart's LAN/LDN results are from 3.0.5, and I have not repeated them on 4.0.1.
 
 Each game note has the exact build, dates and open issues.

@@ -120,7 +120,7 @@ The unattended check: `scripts/online_check.py 010015100B514000 --work "<NSP fol
 Open:
 
 - I have not finished a course with the other player, nor played with someone outside my network (the direct path above was on my network).
-- **Resolved (2026-12-03): profile pictures were missing on both sides** ([Profile pictures missing in online rooms](../../../docs/reference/services.md#profile-pictures-missing-in-online-rooms)). With the fix, the friend's picture shows in Find Room on the Mac (`command=10110 result=0x0`), and the host hands the game my own picture (`op=api.avatar http_status=200`); I have not yet seen my picture on the friend's device.
+- **Resolved (2026-12-03): profile pictures were missing on both sides** ([Profile pictures missing in online rooms](../../../docs/reference/services.md#profile-pictures-missing-in-online-rooms)). With the fix, the friend's picture shows in Find Room on the Mac (`command=10110 result=0x0`), and the host hands the game my own picture (`op=api.avatar http_status=200`); the friend saw my picture on their emulator.
 - A first try of joining from the Mac, without traces, showed an error I did not capture; the traced tries after it joined.
 - iPhone not tested.
 

@@ -82,7 +82,7 @@ Límites conocidos:
 - **Smash:** el modo rápido rechaza la conexión por inestable, y una sesión posterior como espectador se desconectó.
 - **Splatoon 2 y 3:** el emparejamiento del proveedor necesita otros jugadores buscando el mismo modo al mismo tiempo. El servidor de Splatoon 3 exige el cupo completo (8 en Territorial, 4 en Salmon Run) durante 45 segundos y luego lo baja, nunca a menos de la mitad (4 y 2). Con poca gente conectada la cola puede no avanzar, así que Salmon Run con un amigo es la forma más rápida de llegar a una partida.
 - **Animal Crossing:** cada dispositivo necesita su propia cuenta Nextendo. La prueba en línea del iPhone fue en mi red de casa; todavía no he visitado otra isla desde el iPhone ni he jugado con alguien por internet desde él.
-- **Super Mario Bros. Wonder:** aún no he terminado un nivel con el otro jugador, y aún no he visto mi foto de perfil en el dispositivo del otro jugador.
+- **Super Mario Bros. Wonder:** aún no he terminado un nivel con el otro jugador.
 - **iPhone:** Animal Crossing es el único juego que he jugado en línea en iPhone. Los resultados de LAN/LDN de Mario Kart son de la 3.0.5 y no los he repetido en la 4.0.1.
 
 La nota de cada juego tiene el build exacto, las fechas y los pendientes.
