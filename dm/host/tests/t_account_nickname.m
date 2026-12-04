@@ -33,6 +33,7 @@ bool dm_nextendo_api_baas_namespace(const char *kind){(void)kind;abort();}
 uint32_t dm_nextendo_api_baas_id(uint64_t *output){(void)output;abort();}
 int dm_nextendo_preflight_query(dm_nextendo_preflight_reply *reply,unsigned timeout){(void)reply;(void)timeout;abort();}
 dm_nextendo_preflight_status dm_nextendo_preflight_last_status(void){abort();}
+uint32_t dm_nextendo_avatar(uint64_t pid,uint8_t *output,size_t capacity,size_t *size){(void)pid;(void)output;(void)capacity;if(size)*size=0;return DM_ACCOUNT_FAIL;}
 #define CHECK(c,label) do{checks++;if(!(c)){failures++;fprintf(stderr,"FAIL %d: %s\n",__LINE__,label);}}while(0)
 static bool provider(uint8_t *buffer,size_t capacity,size_t *size) {
     providerReads++;pthread_mutex_lock(&fixtureLock);NSData *data=fixture;pthread_mutex_unlock(&fixtureLock);

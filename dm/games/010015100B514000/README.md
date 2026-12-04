@@ -120,7 +120,7 @@ The unattended check: `scripts/online_check.py 010015100B514000 --work "<NSP fol
 Open:
 
 - I have not finished a course with the other player, nor played with someone outside my network (the direct path above was on my network).
-- **Profile pictures are missing on both sides.** My icon does not show on the friend's emulator, and the friend's icon is a blank circle on the Mac (in the room list and Find Room). Wonder imports `nn::account::LoadProfileImage` (its own picture), which the host answers with no image, and `nn::friends::Friend::GetProfileImage`, whose `friend:u` command 10110 (`GetFriendProfileImage`) the host refuses (0x2a2, no `[RED]` line: the bridge rejects any request with a buffer descriptor before it looks at the command). The provider keeps each account's picture (its profile `image`, a base64 JPEG) and serves it per PID; the reference client fills both calls from there. Open.
+- **Resolved (2026-12-03): profile pictures were missing on both sides** ([Profile pictures missing in online rooms](../../../docs/reference/services.md#profile-pictures-missing-in-online-rooms)). With the fix, the friend's picture shows in Find Room on the Mac (`command=10110 result=0x0`), and the host hands the game my own picture (`op=api.avatar http_status=200`); I have not yet seen my picture on the friend's device.
 - A first try of joining from the Mac, without traces, showed an error I did not capture; the traced tries after it joined.
 - iPhone not tested.
 
@@ -141,6 +141,7 @@ General host changes first needed here; each applies to every game:
 - **Exclusive windows** (fall-through exit first, Mario had 82): [Exit stub order in exclusive windows](../../../docs/reference/rewriter.md#exit-stub-order-in-exclusive-windows). **Ideal core −2**: [Ideal core −2 resolves to the process default core](../../../docs/reference/threads.md#ideal-core-2-resolves-to-the-process-default-core).
 - **Present-interval holds** (`g_link_hold_until`, `nvn_game_fps`): [Frames of a dynamic present interval held on screen and at the acquire](../../../docs/reference/frame-rate.md#frames-of-a-dynamic-present-interval-held-on-screen-and-at-the-acquire).
 - **Ports installed without Studio sign in through the agent**: Studio registers every installed port with its Nextendo agent at start ([Nextendo agent, Peer validation](../../../docs/nextendo-agent.md#peer-validation)); my port built by the NSP script waited on the Keychain dialog before.
+- **Profile pictures from the provider** (`friend:u` 10110 with its buffer, `LoadProfileImage`): [Profile pictures missing in online rooms](../../../docs/reference/services.md#profile-pictures-missing-in-online-rooms).
 - **A game window another process starts never takes the keyboard** (`DM_WINDOW_TOP`, `DmTopWindow`): [A game window another process starts opens behind other windows](../../../docs/reference/frame-rate.md#a-game-window-another-process-starts-opens-behind-other-windows), found by `online_check.py`'s first runs.
 - **Glitch detector before bisection**: [05, Intermittent rendering glitches](../../../docs/agents/05-debugging.md#intermittent-rendering-glitches); **offline pipeline link check**: [05](../../../docs/agents/05-debugging.md#offline-pipeline-link-check).
 

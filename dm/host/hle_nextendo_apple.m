@@ -381,6 +381,10 @@ uint32_t dm_nextendo_account_id(uint64_t *out) { @autoreleasepool {
     }
     *out = c.pid; return 0;
 } }
+uint32_t dm_nextendo_account_pid(uint64_t *out) { @autoreleasepool {
+    if (!out) return DM_ACCOUNT_FAIL; *out = 0; DmNextendoCredential *c = credential(); if (!c || !c.pid) return DM_ACCOUNT_FAIL;
+    *out = c.pid; return 0;
+} }
 uint32_t dm_nextendo_account_ensure(void) { @autoreleasepool { return credential_return(DM_ACCOUNT_RETURN_ENSURE,credential() ? 0 : DM_ACCOUNT_FAIL); } }
 // Host-only API authorization. Never serialized into a game bundle or HLE output.
 NSString *dm_nextendo_api_bearer(const char *resource) {

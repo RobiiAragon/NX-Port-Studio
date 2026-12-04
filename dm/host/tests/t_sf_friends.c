@@ -40,6 +40,11 @@ uint32_t dm_nextendo_friends_ensure(const void *uid) {
     while(backend_hold)pthread_cond_wait(&backend_cv,&backend_lock);
     pthread_mutex_unlock(&backend_lock);return backend_result;
 }
+static uint64_t image_friend;
+uint32_t dm_nextendo_friend_image(const void *uid,const void *friend_id,uint8_t *buffer,uint64_t capacity,int32_t *size) {
+    *size=0;if(((const uint8_t *)uid)[0]!=0x31)return RES_FAIL;memcpy(&image_friend,friend_id,8);
+    if(capacity<6)return 0;memcpy(buffer,"\xFF\xD8pict",6);*size=6;return 0;
+}
 static int checks, failures;
 #define CHECK(expr) do { checks++; if (!(expr)) { failures++; fprintf(stderr,"SF friends fixture failed line %d\n",__LINE__); } } while(0)
 static void request(uint32_t message[64], uint32_t object,uint32_t command,const void *input,size_t size) {
@@ -49,6 +54,15 @@ static void request(uint32_t message[64], uint32_t object,uint32_t command,const
     message[4]=1|((16u+(unsigned)size)<<16);message[5]=object;
     message[8]=0x49434653;message[9]=1;message[10]=command;
     if(size)memcpy(message+12,input,size);
+}
+// A request with one B (out, map-alias) buffer: HIPC header, the descriptor, then the domain and CMIF headers at the next 16-byte boundary
+static void request_out(uint32_t message[64],uint32_t object,uint32_t command,const void *input,size_t size,void *out,uint32_t out_size) {
+    memset(message,0,64*sizeof *message);uint64_t address=(uint64_t)(uintptr_t)out;
+    message[0]=6|1u<<24;message[1]=(uint32_t)((64+size-20+3)/4+2);
+    message[2]=out_size;message[3]=(uint32_t)address;message[4]=(uint32_t)(address>>32&15)<<28|(uint32_t)(address>>36&7)<<2;
+    message[8]=1|((16u+(unsigned)size)<<16);message[9]=object;
+    message[12]=0x49434653;message[13]=1;message[14]=command;
+    if(size)memcpy(message+16,input,size);
 }
 static uint32_t result(const uint32_t *message) {CHECK(message[8]==0x4f434653);return message[10];}
 static int signaled(uint32_t handle) {
@@ -271,6 +285,14 @@ int main(void) {
     request(message,service,0,NULL,0);CHECK(!h_sf_Send(session,message,sizeof message)&&!result(message));
     uint32_t second=message[3];CHECK(second!=event&&signaled(second)==0);
     uint8_t uid[16]={0x31};
+    {   // GetFriendProfileImage: the picture lands in the B buffer, its size in the reply; the friend ID reaches the backend as given
+        uint8_t arguments[24]={0x31};uint64_t id=0x1234;memcpy(arguments+16,&id,8);uint8_t picture[64]={0};
+        request_out(message,service,10110,arguments,sizeof arguments,picture,sizeof picture);
+        CHECK(!h_sf_Send(session,message,sizeof message)&&!result(message));
+        int32_t got;memcpy(&got,message+12,4);CHECK(got==6&&!memcmp(picture,"\xFF\xD8pict",6)&&image_friend==0x1234);
+        request_out(message,service,10110,arguments,8,picture,sizeof picture);   // too short: refused before the backend
+        image_friend=0;CHECK(!h_sf_Send(session,message,sizeof message)&&result(message)!=0&&!image_friend);
+    }
     request(message,service,10120,uid,16);CHECK(message[1]==16);CHECK(!h_sf_Send(session,message,sizeof message)&&!result(message)&&((uint8_t *)message)[48]==1);
     request(message,service,10121,uid,16);CHECK(!h_sf_Send(session,message,sizeof message)&&!result(message));
     CHECK(signaled(event)==1&&signaled(second)==1);

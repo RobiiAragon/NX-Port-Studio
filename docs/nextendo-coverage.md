@@ -78,7 +78,7 @@ These are my three titles with specific runtime/connection evidence in this deli
 | Super Kirby Clash | SDK / unspecified | 1.0.1 | 1 | 0 | Unverified |
 | Super Mario 3D World + Bowser's Fury | SDK / unspecified | 1.2.2 | 1 | 0 | Unverified |
 | Super Mario Bros. 35 | SDK / unspecified | 1.0.2 | 1 | 0 | Unverified |
-| Super Mario Bros. Wonder | npln | 1.2.1 | 1 | 1 | [Mac: joined another player's friend room, course started together; no profile pictures](../dm/games/010015100B514000/README.md#online-nextendo) |
+| Super Mario Bros. Wonder | npln | 1.2.1 | 1 | 1 | [Mac: joined another player's friend room, course started together](../dm/games/010015100B514000/README.md#online-nextendo) |
 | Super Mario Maker 2 | SDK / unspecified | 3.0.3 | 1 | 0 | Unverified |
 | Super Mario Odyssey | SDK / unspecified | 1.4.1 | 1 | 0 | Unverified |
 | Super Mario Party Jamboree | npln | 2.3.0 | 1 | 1 | Unverified |
@@ -112,7 +112,7 @@ All 62 regional service configurations were prepared and staged through the prod
 | Portal 2 | [0100ABD01785C000](../dm/games/0100ABD01785C000/README.md) | 1.0.3 | 1.0.3 | Not qualified |
 | Splatoon 2, European release | [0100F8F0000A2000](../dm/games/0100F8F0000A2000/README.md) | 5.5.2 (experimental Mac profile) | 5.5.2 | Tutorial completed, plaza, online lobby and Territorial queue; match test deferred, no completed match |
 | Super Mario 3D World + Bowser's Fury | [010028600EBDA000](../dm/games/010028600EBDA000/README.md) | 1.2.2 | 1.2.2 | Not qualified |
-| Super Mario Bros. Wonder | [010015100B514000](../dm/games/010015100B514000/README.md) | 1.0.0, 1.0.1, 1.2.1 | 1.2.1 | [1.2.1 on the Mac: friend rooms with another player; no finished course, no profile pictures](../dm/games/010015100B514000/README.md#online-nextendo) |
+| Super Mario Bros. Wonder | [010015100B514000](../dm/games/010015100B514000/README.md) | 1.0.0, 1.0.1, 1.2.1 | 1.2.1 | [1.2.1 on the Mac: friend rooms with another player; no finished course](../dm/games/010015100B514000/README.md#online-nextendo) |
 | Super Mario Odyssey | [0100000000010000](../dm/games/0100000000010000/README.md) | 1.4.1 | 1.4.1 | Not qualified |
 | Super Mario Party Jamboree | [0100965017338000](../dm/games/0100965017338000/README.md) | 2.3.0 | 2.3.0 | Not qualified |
 | Super Smash Bros. Ultimate | [01006A800016E000](../dm/games/01006A800016E000/README.md) | 13.0.5 | 13.0.5 | [One Mac arena round; Quickplay and stability open](../dm/games/01006A800016E000/README.md#native-network-validation) |

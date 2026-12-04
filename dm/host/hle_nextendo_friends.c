@@ -84,6 +84,17 @@ uint32_t dm_nextendo_friends_ensure(const void *uid) {
     dm_social_friend *friends=NULL; size_t count=0;
     uint32_t result=dm_nextendo_social_friends(&friends,&count); free(friends); return result;
 }
+uint32_t dm_nextendo_friend_image(const void *uid,const void *friend_id,uint8_t *buffer,uint64_t capacity,int32_t *size) {
+    if (!size) return RES_FAIL; *size=0;
+    if (!dm_net_nextendo_enabled() || !dm_account_uid_exists(uid) || !buffer || !capacity) return RES_FAIL;
+    uint64_t wanted; memcpy(&wanted,friend_id,8); if (!wanted) return RES_FAIL;
+    dm_social_friend *friends=NULL; size_t count=0; uint64_t pid=0;
+    uint32_t result=dm_nextendo_social_friends(&friends,&count); if (result) return result;
+    for (size_t i=0;i<count&&!pid;i++) if ((friends[i].nsa&&friends[i].nsa==wanted)||friends[i].pid==wanted) pid=friends[i].pid;
+    free(friends); if (!pid) return 0;   // not (or no longer) a friend: no picture
+    size_t n=0; if (dm_nextendo_avatar(pid,buffer,(size_t)capacity,&n) || n>INT32_MAX) return 0;   // none, or larger than the game's buffer
+    *size=(int32_t)n; return 0;
+}
 uint32_t dm_nextendo_friends_available(uint8_t *available,const void *uid) {
     if (!available || !dm_account_uid_exists(uid)) return RES_FAIL;
     *available=0;

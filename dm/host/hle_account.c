@@ -6,6 +6,7 @@
 #include "nextendo_account.h"
 #include "account_local.h"
 #include "account_trace.h"
+#include "net_socket.h"
 
 typedef struct { uint64_t v[2]; } Uid;                 // nn::account::Uid, 16 bytes
 typedef struct { uint64_t v[3]; } UserHandle;          // nn::account::UserHandle, 24 bytes
@@ -114,8 +115,14 @@ HLE_FORCE("_ZN2nn7account16GetUserExistenceEPbRKNS0_3UidE", "whether a user exis
     *out = dm_account_uid_exists(uid); return RES_OK;
 }
 HLE_FORCE("_ZN2nn7account15ShowUserCreatorEv", "user creation applet; the host already has its local user", Result, h_acc_ShowCreator, void) { DM_APPLET("user creator"); return RES_OK; }
-HLE_FORCE("_ZN2nn7account16LoadProfileImageEPmPvmRKNS0_3UidE", "user profile image; the host has none (fails)", Result, h_acc_LoadImage, uint64_t *n, void *buf, uint64_t sz, const Uid *uid) {
-    (void)buf; (void)sz; (void)uid; if (n) *n = 0; return RES_FAIL;
+// The local user's picture is the Nextendo account's (online mode with a signed-in account): other players see what the game sends of it (Super
+// Mario Bros. Wonder's friend rooms showed a blank circle for this player on other devices). Offline, or with no picture, the host has none
+HLE_FORCE_WAIT("_ZN2nn7account16LoadProfileImageEPmPvmRKNS0_3UidE", "user profile image: the Nextendo account's picture in online mode, else none (fails)", Result, h_acc_LoadImage, uint64_t *n, void *buf, uint64_t sz, const Uid *uid) {
+    if (n) *n = 0;
+    uint64_t pid = 0; size_t size = 0;
+    if (!n || !uid || !dm_account_uid_exists(uid) || !dm_net_nextendo_enabled() || dm_nextendo_account_pid(&pid)) return RES_FAIL;
+    uint32_t result = dm_nextendo_avatar(pid, buf, buf ? (size_t)sz : 0, &size);
+    *n = size; return result ? RES_FAIL : RES_OK;
 }
 // The save-data thumbnail is what the system's data management screen shows next to a save (The Great Ace Attorney Chronicles, SDK 10); the host has no such screen and keeps none
 HLE_FORCE("_ZN2nn7account27StoreSaveDataThumbnailImageERKNS0_3UidEPKvm", "save-data thumbnail for the system's data management screen; the host keeps none", Result, h_acc_StoreThumb, const Uid *uid, const void *img, uint64_t n) {

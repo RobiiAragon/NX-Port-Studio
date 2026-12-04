@@ -28,6 +28,10 @@ bool dm_nextendo_account_cached_nickname(char nickname[33]);
 void dm_nextendo_set_game_version(const char *version);
 uint32_t dm_nextendo_account_available(uint8_t *out);
 uint32_t dm_nextendo_account_id(uint64_t *out);
+// The provider PID of the signed-in account (the credential's), whatever ID namespace the game uses.
+uint32_t dm_nextendo_account_pid(uint64_t *out);
+// A player's profile picture (a JPEG) by provider PID: *size is the picture's size whenever there is one; the copy needs capacity for it.
+uint32_t dm_nextendo_avatar(uint64_t pid, uint8_t *output, size_t capacity, size_t *size);
 uint32_t dm_nextendo_account_ensure(void);
 // Explicit host UI action only. Validate local access without enabling network
 // services; unlike availability, this read may ask the OS for authorization.

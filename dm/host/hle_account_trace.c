@@ -72,7 +72,7 @@ uint32_t dm_account_trace_credential_return(dm_account_trace_return_operation op
 }
 void dm_account_trace_api(dm_account_trace_api_operation operation,unsigned http_status) {
     int saved=errno;
-    static const char *names[]={"api.me","api.friends","api.presence"};
+    static const char *names[]={"api.me","api.friends","api.presence","api.avatar"};
     if((unsigned)operation<DM_ACCOUNT_API_COUNT) {
         unsigned status=http_status>=100&&http_status<=599?http_status:0;
         if(reserve_event(4+DM_ACCOUNT_RETURN_COUNT+(unsigned)operation,(uint64_t)status+1))
