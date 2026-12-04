@@ -33,7 +33,13 @@ bool dm_nextendo_api_baas_namespace(const char *kind){(void)kind;abort();}
 uint32_t dm_nextendo_api_baas_id(uint64_t *output){(void)output;abort();}
 int dm_nextendo_preflight_query(dm_nextendo_preflight_reply *reply,unsigned timeout){(void)reply;(void)timeout;abort();}
 dm_nextendo_preflight_status dm_nextendo_preflight_last_status(void){abort();}
-uint32_t dm_nextendo_avatar(uint64_t pid,uint8_t *output,size_t capacity,size_t *size){(void)pid;(void)output;(void)capacity;if(size)*size=0;return DM_ACCOUNT_FAIL;}
+static const uint8_t picture[]={0xFF,0xD8,0xFF,0xE0,1,2,3,4};
+// The provider's picture, as dm_nextendo_avatar answers: the size always, the bytes when they fit
+uint32_t dm_nextendo_avatar(uint64_t pid,uint8_t *output,size_t capacity,size_t *size){
+    if(size)*size=0; if(!pid||!size) return DM_ACCOUNT_FAIL;
+    *size=sizeof picture; if(!output||capacity<sizeof picture) return DM_ACCOUNT_FAIL;
+    memcpy(output,picture,sizeof picture); return 0;
+}
 #define CHECK(c,label) do{checks++;if(!(c)){failures++;fprintf(stderr,"FAIL %d: %s\n",__LINE__,label);}}while(0)
 static bool provider(uint8_t *buffer,size_t capacity,size_t *size) {
     providerReads++;pthread_mutex_lock(&fixtureLock);NSData *data=fixture;pthread_mutex_unlock(&fixtureLock);
@@ -134,6 +140,16 @@ int main(void){@autoreleasepool{
         CHECK(!atomic_load(&badSnapshots),"concurrent copies contain only complete authorized snapshots or the local fallback");
         CHECK(providerReads==before+100 && keychainReads==kc,"concurrent nickname reads add no provider, Keychain or transport work");
     }
+    typedef uint32_t (*LoadImage)(uint64_t *,void *,uint64_t,const void *);
+    LoadImage load=(LoadImage)hook("_ZN2nn7account16LoadProfileImageEPmPvmRKNS0_3UidE");
+    mode=DM_NET_NEXTENDO;CHECK(!dm_nextendo_account_authorize_local(),"the picture checks start signed in");
+    uint64_t size=0;uint8_t image[16]={0};
+    CHECK(!load(&size,NULL,0,uid) && size==sizeof picture,"a null buffer asks for the picture's size and succeeds");
+    size=0;CHECK(!load(&size,image,sizeof image,uid) && size==sizeof picture && !memcmp(image,picture,sizeof picture),"a large enough buffer receives the picture");
+    CHECK(load(&size,image,4,uid)!=0,"a buffer too small for the picture fails");
+    CHECK(load(&size,NULL,0,other)!=0 && size==0,"another user has no picture");
+    mode=DM_NET_OFFLINE;CHECK(load(&size,NULL,0,uid)!=0 && size==0,"offline the local user has no picture");
+    mode=DM_NET_NEXTENDO;
     CHECK(!keychainReads,"all profiles remain fixture-only, with zero real Security queries");
     printf("Cached account nickname: %u checks, %u failures; synthetic profiles and real HLE hooks, zero real Keychain/network\n",checks,failures);
     return failures!=0;

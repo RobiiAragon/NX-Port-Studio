@@ -121,6 +121,7 @@ Open:
 
 - **Over the internet:** in another friend's room (Tzeus), I entered "Welcome to the Flower Kingdom!" with them from the Mac; their marker followed me through the course, and Pia exchanged about 4,000 datagrams each way directly with a public address, with no network `[RED]` line. My scripted run lost a life and stopped partway (I handed the game over to play by hand), so I have not reached a goal with another player yet.
 - **Resolved (2026-12-03): profile pictures were missing on both sides** ([Profile pictures missing in online rooms](../../../docs/reference/services.md#profile-pictures-missing-in-online-rooms)). With the fix, the friend's picture shows in Find Room on the Mac (`command=10110 result=0x0`), and the host hands the game my own picture (`op=api.avatar http_status=200`); the friend saw my picture on their emulator.
+- **Resolved (2026-12-04): my picture was blank in user selection.** The game asks `LoadProfileImage` for the size with a null buffer first, and the host failed that query ([Profile pictures missing in online rooms](../../../docs/reference/services.md#profile-pictures-missing-in-online-rooms)).
 - A first try of joining from the Mac, without traces, showed an error I did not capture; the traced tries after it joined.
 - iPhone not tested.
 
