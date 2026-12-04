@@ -13,7 +13,8 @@ enum StudioPage: String, CaseIterable, Identifiable {
 
 @MainActor @Observable
 final class StudioModel {
-    var page: StudioPage = .create
+    /// The screen over the Library; `.library` is the Library itself (its home or friends).
+    var page: StudioPage = .library
     var gamePath = ""
     var keysPath = UserDefaults.standard.string(forKey: "keysPath") ?? ""
     var outputFolder = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first!.path
@@ -50,6 +51,12 @@ final class StudioModel {
     var libraryFriendRequestResult: (sent: Bool, message: String)?
     var libraryFullScreen = false
     @ObservationIgnored var libraryOwnsWindowFullScreen = false
+    /// The launcher's focus on screens other than the Library's home (LauncherFocus.swift).
+    let launcherFocus = LauncherFocus()
+    var controllerConnected = false
+    var controllerGlyphs = ControllerGlyphs()
+    /// The last input came from a controller: the hint bar shows its buttons.
+    var usingController = false
     var savePorts: [InstalledMacPort] = []
     var selectedSavePortID = ""
     var selectedSaveSlot: SaveSlot = .primary

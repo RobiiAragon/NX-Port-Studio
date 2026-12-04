@@ -28,6 +28,14 @@ struct StudioApp: App {
         .windowStyle(.hiddenTitleBar)
         .commands {
             CommandGroup(replacing: .newItem) { }
+            CommandMenu(t("Go")) {
+                Button(t("Library")) { model.goHome() }.keyboardShortcut("1")
+                Button(t("Friends")) { model.goHome(); model.libraryScreen = .friends }.keyboardShortcut("2")
+                ForEach(Array(StudioPage.allCases.filter { $0 != .library }.enumerated()), id: \.element) { index, page in
+                    // ⌘3 to ⌘9, then ⌘0 for the last screen.
+                    Button(t(page.rawValue)) { model.open(page) }.keyboardShortcut(KeyEquivalent(Character(String((index + 3) % 10))))
+                }
+            }
             CommandMenu(t("Language")) {
                 Picker(t("Interface language"), selection: $localization.language) {
                     ForEach(StudioLanguage.allCases) { language in

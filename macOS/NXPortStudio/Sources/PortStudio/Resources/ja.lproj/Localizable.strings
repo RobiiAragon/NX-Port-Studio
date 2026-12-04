@@ -469,3 +469,9 @@
 "Search with a friend code" = "フレンドコードで探す";
 "Send friend request" = "フレンドリクエストを送る";
 "Add friend" = "フレンドを追加";
+"A controller is connected." = "コントローラーが接続されています。";
+"Back to the Library" = "ライブラリに戻る";
+"Connect a controller to drive the launcher from the couch." = "コントローラーを接続すると、ソファからランチャーを操作できます。";
+"Go" = "移動";
+"Move" = "移動";
+"Select" = "決定";
