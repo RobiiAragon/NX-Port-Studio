@@ -9,7 +9,7 @@ enum LibraryFriendsSection: CaseIterable, Equatable { case friends, received, se
 
 /// The round buttons under the games: the friends screen, each Studio screen, full screen.
 enum LibraryShortcut: CaseIterable, Equatable {
-    case friends, newPort, saves, nextendo, localPlay, devices, firmware, environment, activity, fullScreen
+    case friends, newPort, saves, nextendo, devices, firmware, environment, activity, fullScreen
     var icon: String {
         switch self {
         case .friends: "person.2.fill"
@@ -25,7 +25,6 @@ enum LibraryShortcut: CaseIterable, Equatable {
         case .newPort: .create
         case .saves: .saves
         case .nextendo: .nextendo
-        case .localPlay: .localPlay
         case .devices: .devices
         case .firmware: .firmware
         case .environment: .environment

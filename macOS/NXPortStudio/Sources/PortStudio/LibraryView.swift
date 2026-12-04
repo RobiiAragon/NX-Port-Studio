@@ -322,7 +322,7 @@ private struct LibraryShortcuts: View {
                                     Circle().fill(StudioStyle.signal).frame(width: 12, height: 12)
                                 } else if shortcut == .activity && (model.isBusy || model.failure != nil) {
                                     Circle().fill(model.failure != nil ? Color.orange : StudioStyle.signal).frame(width: 12, height: 12)
-                                } else if shortcut == .environment && !model.missingRequirements.isEmpty {
+                                } else if shortcut == .environment && (!model.missingRequirements.isEmpty || model.localRelayError != nil) {
                                     Circle().fill(StudioStyle.signal).frame(width: 12, height: 12)
                                 }
                             }

@@ -125,10 +125,10 @@ struct LauncherScreen: View {
         case .saves: SavedGamesView(model: model)
         case .devices: DevicesView(model: model)
         case .firmware: FirmwareView(model: model)
-        case .localPlay: LocalPlayView(model: model)
         case .nextendo: NextendoView(model: model)
         case .environment:
             EnvironmentView(model: model)
+            LocalBridgePanel(model: model)
             StudioAboutPanel(model: model)
         case .log: ActivityView(model: model)
         }
@@ -163,7 +163,6 @@ struct LauncherScreen: View {
         case .saves: t("Import and export JKSV backups for your native ports.")
         case .devices: t("Sign and install on your paired iPhone or iPad.")
         case .firmware: t("System data and fonts from your own console.")
-        case .localPlay: t("Discover iPhone rooms on the same local network.")
         case .nextendo: t("Your account and signed online service requirements.")
         case .environment: t("Everything the native build pipeline needs.")
         case .log: t("Live output from nxnative and Xcode.")
@@ -199,8 +198,36 @@ struct LauncherScreen: View {
     }
 }
 
-/// Studio itself, at the end of Environment: the interface language, where the source is,
-/// and how the Library opens ports.
+/// The local discovery bridge, which runs whenever Studio does (no switch): a line with its
+/// state, and the error while it cannot start.
+struct LocalBridgePanel: View {
+    @Bindable var model: StudioModel
+
+    var body: some View {
+        StudioPanel {
+            VStack(alignment: .leading, spacing: 8) {
+                Label(t(state), systemImage: model.localRelaySnapshot.isRunning ? "antenna.radiowaves.left.and.right" : "exclamationmark.triangle")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(model.localRelayError == nil ? Color.white : StudioStyle.signal)
+                if let error = model.localRelayError {
+                    Text(error).font(.system(size: 12)).foregroundStyle(StudioStyle.signal).fixedSize(horizontal: false, vertical: true)
+                }
+                Text(t("While Studio runs, a Switch on this network finds rooms hosted by an iPhone or iPad (LAN discovery on UDP 30000, LDN on UDP 11452). Only discovery is relayed; gameplay connects the devices directly."))
+                    .font(.system(size: 12)).foregroundStyle(StudioStyle.muted).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var state: String {
+        if model.localRelaySnapshot.isRunning {
+            return model.localRelaySnapshot.queriesReceived == 0 ? "Local discovery bridge active · waiting for searches" : "Local discovery bridge active · discovery traffic received"
+        }
+        return model.localRelayError == nil ? "Starting the local discovery bridge…" : "The local discovery bridge is not running"
+    }
+}
+
+/// Studio itself, at the end of Environment: updates, the interface language, where the
+/// source is, and how the Library opens ports.
 struct StudioAboutPanel: View {
     @Bindable var model: StudioModel
     @Bindable private var localization = StudioLocalization.shared
@@ -224,6 +251,15 @@ struct StudioAboutPanel: View {
                     .accessibilityLabel(t("Interface language"))
                     .launcherPicker($localization.language, StudioLanguage.allCases)
                 }
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Label(model.updateDescription, systemImage: updateIcon).font(.system(size: 12))
+                        .foregroundStyle(updateFailed ? StudioStyle.signal : StudioStyle.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                    Button(t("Check for updates")) { Task { await model.checkForUpdates() } }
+                        .buttonStyle(QuietButtonStyle())
+                        .disabled(!canCheck)
+                }
                 Text(t("Each port runs by itself, with its own Nextendo sign-in and online routes. Studio only opens it, as Finder or the Dock would. Hold Option while you click Play to open the settings window of a port built before Studio could ask for it."))
                     .font(.system(size: 12)).foregroundStyle(StudioStyle.muted).fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 16) {
@@ -234,6 +270,21 @@ struct StudioAboutPanel: View {
                         .font(.system(size: 12)).buttonStyle(.launcherPlain).foregroundStyle(StudioStyle.muted)
                 }
             }
+        }
+    }
+
+    private var updateFailed: Bool { if case .failed = model.updateState { true } else { false } }
+    private var canCheck: Bool {
+        switch model.updateState {
+        case .checking, .downloading, .installing, .unavailable: false
+        default: true
+        }
+    }
+    private var updateIcon: String {
+        switch model.updateState {
+        case .upToDate: "checkmark.circle"
+        case .failed, .unavailable: "exclamationmark.circle"
+        default: "arrow.down.circle"
         }
     }
 }

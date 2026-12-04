@@ -4,10 +4,10 @@ import PortCore
 import UniformTypeIdentifiers
 
 enum StudioPage: String, CaseIterable, Identifiable {
-    case library = "Library", create = "New port", saves = "Saved games", devices = "Devices", firmware = "Firmware", localPlay = "Local play", nextendo = "Nextendo", environment = "Environment", log = "Activity"
+    case library = "Library", create = "New port", saves = "Saved games", devices = "Devices", firmware = "Firmware", nextendo = "Nextendo", environment = "Environment", log = "Activity"
     var id: Self { self }
     var icon: String {
-        switch self { case .library: "square.grid.2x2"; case .create: "shippingbox"; case .saves: "externaldrive"; case .devices: "ipad.and.iphone"; case .firmware: "shippingbox.and.arrow.backward"; case .localPlay: "point.3.connected.trianglepath.dotted"; case .nextendo: "network"; case .environment: "slider.horizontal.3"; case .log: "terminal" }
+        switch self { case .library: "square.grid.2x2"; case .create: "shippingbox"; case .saves: "externaldrive"; case .devices: "ipad.and.iphone"; case .firmware: "shippingbox.and.arrow.backward"; case .nextendo: "network"; case .environment: "slider.horizontal.3"; case .log: "terminal" }
     }
 }
 
@@ -136,6 +136,13 @@ final class StudioModel {
     @ObservationIgnored var localRelayTask: Task<Void, Never>?
     @ObservationIgnored var localRelayPollTask: Task<Void, Never>?
     @ObservationIgnored var localRelayOperationID = UUID()
+    /// Keeps the bridge running for as long as Studio runs (StudioModel+LocalPlay.swift).
+    @ObservationIgnored var localRelaySupervisor: Task<Void, Never>?
+    /// Studio's own updates (StudioModel+Updates.swift).
+    var updateState: StudioUpdateState = .idle
+    var lastUpdateCheck: Date?
+    @ObservationIgnored var updateTask: Task<Void, Never>?
+    @ObservationIgnored var isCheckingForUpdates = false
     @ObservationIgnored let runner = ProcessRunner()
     @ObservationIgnored var currentTask: Task<Void, Never>?
     @ObservationIgnored var operationID = UUID()
