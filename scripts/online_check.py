@@ -33,6 +33,7 @@
 #
 # Exit status: 0 = every milestone reached, 1 = a milestone missed or a failure above, 2 = the check could not run.
 import argparse, datetime, json, os, plistlib, re, shutil, signal, subprocess, sys, time
+from typing import NoReturn
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -42,7 +43,7 @@ FIRST_FRAME_WAIT = 180   # seconds the host may take to reach it
 NET_LINE = re.compile(r'^net: (?:t=\d+ )?(\w+) guest_fd=(\d+) result=(-?\d+)(?: errno=-?\d+)?(?: peer=(\S+))?')
 
 
-def die(msg, code=2):
+def die(msg, code=2) -> NoReturn:
     print(f'[RED] online_check: {msg}', file=sys.stderr); sys.exit(code)
 
 
