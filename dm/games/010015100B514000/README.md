@@ -98,6 +98,32 @@ Game-specific findings; the general host changes they led to are listed under [F
 - v0 with a fresh save, step by step through `DM_CTL`: `L+R~0.3` at the title, then `A` (New Game), `A` (one player), `LUp~0.2` and `A` (a character), `A` (OK); about 15 s later the course's opening dialogue, where `shot` lines every 0.35 s gave the black-block counts in [Rendering](#rendering).
 - 1.2.1 from [#377](https://github.com/seedds/nxnative/issues/377)'s save (World 1, at the Badge House on the map), through `DM_CTL` from about 35 s after start: `L+R~0.3`, `A` (the user), `A` (one player), `A` (Mario), `A` (OK); on the map `A` enters the Badge House, then `LLeft~0.8` and `LRight~0.9`, and the Poplin's dialogue opens; screenshots every 0.3 s there gave the 1.2.1 counts.
 
+## Online (Nextendo)
+
+Current, 1.2.1 on the Mac (Studio's Mac port, Nextendo mode), 2026-12-03. What I verified:
+
+- **Connect:** Main Menu → Play Online → Connect shows "Connection Successful" and "Current Status: Connected", with my Nextendo name on the map.
+- **Friend rooms:** Play with Friends → Create Room → OK (no password) makes a friend room; Find Room answers "Cannot find any Friend Rooms" (no friend online).
+- **Online courses:** with the room open, the first course starts with "Host a Friend Race" at its start, and Pia's NAT check gets answers from both responders.
+- **Another player's room:** a friend on the Nextendo build of the reference emulator opened a friend room; from the Mac, Find Room listed it (1/12), Enter Room put both of us in it (both names in the room list), the friend's character moved on my World 1 map, and we started the first course together. Pia then exchanged datagrams both ways with the friend directly (a private address on my network) and through the provider's relay (two provider ports).
+- No network, TLS or account `[RED]` line and no crash in any of these runs. Menu and dialogue text rendered in every screenshot.
+
+How it goes online, from the logs:
+
+- NPLN is gRPC over HTTP/2 through the game's own BoringSSL on plain sockets, so the host's ssl service sees none of it. The tenant `t-ba973ec6-lp1.lp1.t.npln.srv.nintendo.net` resolves through the `nintendo.net` suffix route to the provider (port 443); `api-lp1.znc.srv.nintendo.net` goes the same way.
+- The game checks the server's certificate and name itself. The signed provider catalog's adapter `wonder-npln-ff773e90` (for 1.2.1's `main` only) has three guarded records: the certificate result at `0xB03628` and the two peer-name checks at `0xB02BA4` and `0xB02CBC`. The NSP script builds it into a separate `nextendo/main` variant; offline and LAN play run the unchanged `main`.
+- Identities (`nextendo-services.json`): the account service's `pid`, the friends service's `baas`.
+- Pia's NAT check uses `nncs1-%` and `nncs2-%` (port 10025 on both providers); both answer. The Pia session host `g2122d301.%.p.srv.nintendo.net` gets one datagram on port 34343 and no reply, as in the reference client, which sends it to the same server.
+
+The unattended check: `scripts/online_check.py 010015100B514000 --work "<NSP folder>/010015100B514000-work/online"` plays [`online.tsv`](online.tsv) from a save on the World 1 map (made once by playing the prologue; it stays in the work folder): title, one player, a random character, Play Online, Connect, Create Room, then the first course, in about 165 s. It checks the tenant, at least 8 KB of NPLN session data, both NAT-check replies and the account ([development.md](../../../docs/development.md#an-unattended-online-check)). It passed on 2026-12-03.
+
+Open:
+
+- I have not finished a course with the other player, nor played with someone outside my network (the direct path above was on my network).
+- **Profile pictures are missing on both sides.** My icon does not show on the friend's emulator, and the friend's icon is a blank circle on the Mac (in the room list and Find Room). Wonder imports `nn::account::LoadProfileImage` (its own picture), which the host answers with no image, and `nn::friends::Friend::GetProfileImage`, whose `friend:u` command 10110 (`GetFriendProfileImage`) the host refuses (0x2a2, no `[RED]` line: the bridge rejects any request with a buffer descriptor before it looks at the command). The provider keeps each account's picture (its profile `image`, a base64 JPEG) and serves it per PID; the reference client fills both calls from there. Open.
+- A first try of joining from the Mac, without traces, showed an error I did not capture; the traced tries after it joined.
+- iPhone not tested.
+
 ## Found on this game
 
 - [Offline pipeline archive missing for the device GPU](../../../docs/reference/shaders.md#offline-pipeline-archive-missing-for-the-device-gpu): archive targets can follow profile metadata while iOS Metal 4 remains opt-in; [the probe above](#offline-pipeline-archive-probe) records the build evidence and open device checks.
@@ -114,11 +140,13 @@ General host changes first needed here; each applies to every game:
 - **Update imports diffed before the first run**, **fixed-address code gated by `module_t.build_id`**, **BFTTF shared font** (`hle_sdk16.c`), **the extension font**, **`GetCommandMemoryUsed` counting host segments**, **`NVNcommandBuffer` +0x10** (`nvn_flag10`), **`prog_t` size**: [A game update imports SDK calls the base game did not](../../../docs/reference/services.md#a-game-update-imports-sdk-calls-the-base-game-did-not), [Code inherited from another title at fixed addresses](../../../docs/reference/services.md#code-inherited-from-another-title-at-fixed-addresses), [Shared font address: BFTTF header or bare TTF](../../../docs/reference/services.md#shared-font-address-bfttf-header-or-bare-ttf), [Nintendo-extension glyphs for button icons](../../../docs/reference/services.md#nintendo-extension-glyphs-for-button-icons), [What `GetCommandMemoryUsed` counts](../../../docs/reference/nvn-objects.md#what-getcommandmemoryused-counts), [Inlined SDK code writes into `NVNcommandBuffer` +0x10](../../../docs/reference/nvn-objects.md#inlined-sdk-code-writes-into-nvncommandbuffer-0x10), [Host records must fit the game's SDK object sizes](../../../docs/reference/nvn-objects.md#host-records-must-fit-the-games-sdk-object-sizes).
 - **Exclusive windows** (fall-through exit first, Mario had 82): [Exit stub order in exclusive windows](../../../docs/reference/rewriter.md#exit-stub-order-in-exclusive-windows). **Ideal core −2**: [Ideal core −2 resolves to the process default core](../../../docs/reference/threads.md#ideal-core-2-resolves-to-the-process-default-core).
 - **Present-interval holds** (`g_link_hold_until`, `nvn_game_fps`): [Frames of a dynamic present interval held on screen and at the acquire](../../../docs/reference/frame-rate.md#frames-of-a-dynamic-present-interval-held-on-screen-and-at-the-acquire).
+- **Ports installed without Studio sign in through the agent**: Studio registers every installed port with its Nextendo agent at start ([Nextendo agent, Peer validation](../../../docs/nextendo-agent.md#peer-validation)); my port built by the NSP script waited on the Keychain dialog before.
+- **A game window another process starts never takes the keyboard** (`DM_WINDOW_TOP`, `DmTopWindow`): [A game window another process starts opens behind other windows](../../../docs/reference/frame-rate.md#a-game-window-another-process-starts-opens-behind-other-windows), found by `online_check.py`'s first runs.
 - **Glitch detector before bisection**: [05, Intermittent rendering glitches](../../../docs/agents/05-debugging.md#intermittent-rendering-glitches); **offline pipeline link check**: [05](../../../docs/agents/05-debugging.md#offline-pipeline-link-check).
 
 ## Open
 
-- On the Mac, Mario's menu and dialogue text render blank (fine on the iPhone), per development.md's known gaps.
+- development.md's known gaps said Mario's menu and dialogue text render blank on the Mac; in my 1.2.1 Mac runs of 2026-12-03 every menu and dialogue showed its text ([Online](#online-nextendo)), so I took it out of the known gaps. v0 not checked again.
 - dm/games/README.md says the heap check turns "Wonder's 1.44 GB" request into a 0xc0000000 alias region; 03 says it asks for 1.47 GB, and the profile's alias region is 0xB8000000.
 - Several addresses in 02 and 03 (`main+0x1070910`, `main+0x107dbc0`, `main+0x4da5c`, `main+0xb8dec`, `main+0xcfd24`, `main+0x36ceff0`) do not name their build; the present-interval ones are from 1.2.1.
 - 2 agl post-effect compute shaders do not translate.

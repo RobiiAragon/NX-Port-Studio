@@ -1,0 +1,16 @@
+# Online route for scripts/online_check.py: Play Online from the World 1 map (docs/development.md, An unattended online check).
+# save: a save just after the prologue, on the World 1 map, kept in the --work folder as map-save (made once by playing the prologue; not in the repository).
+# Steps are game frames (about 60 a second). The title asks for L+R by frame 1500 (25 s); then One player, Random character, OK (pressed twice: the first press can land before the dialog takes input, and the second lands in the map's fade); the map is up by
+# frame 3100 (52 s). + opens the main menu, three Downs and two Rights
+# reach Play Online; A opens it, A dismisses the online-play notice (a fresh copy of the save shows it every run), Up and A pick Connect, and A closes
+# "Connection Successful"; X (Play with Friends) A (Create Room) and A (OK, no password) make a friend room, and Right then A enter the first course, which runs Pia's NAT check ("Host a Friend Race" shows at its start).
+save	map-save
+secs	165
+keys	f1746:L+R~0.3,f1986:A,f2166:A,f2346:A,f2526:A,f3306:Plus,f3426:Down,f3486:Down,f3546:Down,f3606:Right,f3666:Right,f3726:A,f3906:A,f4086:Up,f4146:A,f5046:A,f5226:X,f5466:A,f6006:A,f6606:Right~1.2,f6906:A,f7146:A
+shots	112.1,120.1,128.1,134.1,140.1,148.1,156.1,163.1
+# The game's NPLN tenant, through the provider's route, and its gRPC session over TLS (the signed adapter's certificate and peer-name records)
+expect	npln tenant	^net: resolve host=t-[0-9a-f]{8}-lp1\.lp1\.t\.npln\.srv\.nintendo\.net route=provider
+traffic	npln session	^provider\d+:443$	8192
+# Pia's NAT check: both responders answer on port 10025
+reply	nat check (server)	^provider1:10025$
+reply	nat check (nat)	^provider2:10025$
