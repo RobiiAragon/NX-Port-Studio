@@ -99,7 +99,7 @@ jobs:
         run: >-
           make -C dm/host/tests GAME=0100152000022000
           nextendo-account nextendo-account-sanitize
-          nextendo-api nextendo-api-sanitize nextendo-social nextendo-social-sanitize nro
+          nextendo-api nextendo-api-sanitize nextendo-social nextendo-social-sanitize nextendo-notify nextendo-notify-sanitize nro
           nsd nsd-sanitize
       - name: Install private-PKI fixture command
         run: brew install openssl@4

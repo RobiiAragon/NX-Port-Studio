@@ -235,7 +235,9 @@ bool dm_nextendo_account_cached_nickname(char nickname[33]) { @autoreleasepool {
     pthread_mutex_unlock(&socialCredentialLock);return copied;
 } }
 static DmNextendoCredential *credential_with_interaction(BOOL allowInteraction);
-NSString *dm_nextendo_api_passive_bearer(uint64_t *generation) {
+// A passive proof is scoped: presence for the presence refresh, friends for the notification poll
+// (hle_nextendo_notify_apple.m). Both read only this memory snapshot, never the Keychain.
+static NSString *passive_bearer(NSString *scope, uint64_t *generation) {
     if (!generation) return nil;
     *generation = 0;
     if (!enabled()) return nil;
@@ -250,19 +252,23 @@ NSString *dm_nextendo_api_passive_bearer(uint64_t *generation) {
         social_lock(); if (started == socialGeneration && !socialCredential) socialCredential = c;
         now = NSDate.date.timeIntervalSince1970;
     }
-    NSString *proof = !api_authorized(socialCredential,@"presence",now) ? nil :
+    NSString *proof = !api_authorized(socialCredential,scope,now) ? nil :
         atomic_load(&apiProvider) ? transportProof : socialCredential.oauthAccess;
     if (proof) *generation = socialGeneration;
     pthread_mutex_unlock(&socialCredentialLock); return proof;
 }
-bool dm_nextendo_api_passive_valid(NSString *proof, uint64_t generation) {
+static bool passive_valid(NSString *scope, NSString *proof, uint64_t generation) {
     if (!proof || !generation || !enabled()) return false;
     social_lock();
     NSTimeInterval now = NSDate.date.timeIntervalSince1970;
-    BOOL valid = generation == socialGeneration && api_authorized(socialCredential,@"presence",now) &&
+    BOOL valid = generation == socialGeneration && api_authorized(socialCredential,scope,now) &&
         [atomic_load(&apiProvider) ? transportProof : socialCredential.oauthAccess isEqual:proof];
     pthread_mutex_unlock(&socialCredentialLock); return valid;
 }
+NSString *dm_nextendo_api_passive_bearer(uint64_t *generation) { return passive_bearer(@"presence", generation); }
+bool dm_nextendo_api_passive_valid(NSString *proof, uint64_t generation) { return passive_valid(@"presence", proof, generation); }
+NSString *dm_nextendo_api_passive_friends_bearer(uint64_t *generation) { return passive_bearer(@"friends", generation); }
+bool dm_nextendo_api_passive_friends_valid(NSString *proof, uint64_t generation) { return passive_valid(@"friends", proof, generation); }
 void dm_nextendo_set_api_provider(dm_nextendo_api_provider provider) {
     social_lock(); social_reset_locked(); atomic_store(&apiProvider, provider); pthread_mutex_unlock(&socialCredentialLock);
 }

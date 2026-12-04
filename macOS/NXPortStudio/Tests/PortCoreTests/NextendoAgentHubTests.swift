@@ -118,6 +118,20 @@ final class NextendoAgentHubTests: XCTestCase {
         XCTAssertEqual(latest?.friends.map(\.pid), [7, 11])
     }
 
+    func testAnOpenPortShowsTheNewsInsteadOfMacOS() async throws {
+        let provider = Provider(), notifications = Notifications(), ports = Ports()
+        provider.set(friends: [friend(7, "Seven")])
+        let (hub, _) = hub(provider, store: HubStore(session(provider)), notifications: notifications, ports: ports)
+        await hub.poll()
+        ports.set(1)                                       // a port draws its own in-game toast
+        provider.set(friends: [friend(7, "Seven", status: 1)], requests: [friend(9, "Nine")]); provider.advance(20); await hub.poll()
+        XCTAssertTrue(notifications.events.isEmpty)
+        ports.set(0); provider.advance(20); await hub.poll()   // already known when the port quit: not news later either
+        XCTAssertTrue(notifications.events.isEmpty)
+        provider.set(friends: [friend(7, "Seven", status: 1)], requests: [friend(9, "Nine"), friend(10, "Ten")]); provider.advance(20); await hub.poll()
+        XCTAssertEqual(notifications.events, [.request(NextendoFriend(pid: 10, name: "Ten", status: 0, titleID: nil))])
+    }
+
     func testNotificationsNeedPermissionAndTheSwitch() async throws {
         let provider = Provider(), notifications = Notifications(granted: false)
         provider.set(friends: [friend(7, "Seven")])
