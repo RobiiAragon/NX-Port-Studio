@@ -152,6 +152,48 @@ extension StudioModel {
     func refreshLibraryFriends() async {
         refreshNextendoAgentState()
         await refreshNextendoFriends()
+        Task { await loadNextendoAvatars() }
+    }
+
+    /// The players the Library shows: the account, its friends and both kinds of request.
+    var nextendoAvatarPIDs: [UInt64] {
+        var seen = Set<UInt64>()
+        let people = (nextendoFriends?.friends ?? []) + (nextendoFriends?.requests ?? []) + (nextendoFriends?.sent ?? [])
+        return ([nextendoAccount?.identity?.pid].compactMap { $0 } + people.map(\.pid)).filter { $0 > 0 && seen.insert($0).inserted }
+    }
+
+    /// Profile pictures for `nextendoAvatarPIDs`: the cached ones at once, then the stale or
+    /// missing ones from Nextendo, a few at a time. The service keeps each one for a while,
+    /// so the minute's friends refresh does not fetch them again.
+    func loadNextendoAvatars() async {
+        guard !isLoadingNextendoAvatars else { return }
+        isLoadingNextendoAvatars = true; defer { isLoadingNextendoAvatars = false }
+        let pids = nextendoAvatarPIDs, service = nextendoAvatars
+        let clientID = nextendoClientID.trimmingCharacters(in: .whitespacesAndNewlines)
+        for pid in pids where nextendoAvatarImages[pid] == nil {
+            if let data = await service.cached(pid) { setNextendoAvatar(pid, data) }
+        }
+        var next = pids.makeIterator()
+        await withTaskGroup(of: (UInt64, Data?).self) { group in
+            func add() -> Bool {
+                guard let pid = next.next() else { return false }
+                group.addTask { (pid, await service.picture(for: pid, clientID: clientID)) }
+                return true
+            }
+            for _ in 0..<4 where !add() { break }
+            while let (pid, data) = await group.next() {
+                setNextendoAvatar(pid, data)
+                _ = add()
+            }
+        }
+    }
+
+    private func setNextendoAvatar(_ pid: UInt64, _ data: Data?) {
+        if let data, let image = NSImage(data: data) {
+            nextendoAvatarImages[pid] = image
+        } else if data == nil, nextendoAvatarImages[pid] != nil {
+            nextendoAvatarImages[pid] = nil
+        }
     }
 
     var libraryFriendsOnline: Int? { nextendoFriends.map { $0.friends.filter(\.isOnline).count } }

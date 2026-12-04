@@ -64,8 +64,9 @@ private extension StudioModel {
 
 // MARK: Top bar
 
-/// A player's round badge: the initial on a colour taken from the account number. Original
-/// to Studio; no console artwork.
+/// A player's round badge: their Nextendo profile picture when they uploaded one, else the
+/// initial on a colour taken from the account number, which also shows while the picture
+/// loads. Original to Studio; no console artwork.
 struct LibraryAvatar: View {
     /// Nil before an account is linked: a person glyph instead of an initial.
     let name: String?
@@ -75,6 +76,8 @@ struct LibraryAvatar: View {
     /// The player's own picture and colour from the provider, when they chose them.
     var picture: URL? = nil
     var color: String? = nil
+    /// The picture the player uploaded (`/api/avatar`), already loaded; it wins over `picture`.
+    var image: NSImage? = nil
     var favorite = false
 
     var body: some View {
@@ -90,7 +93,10 @@ struct LibraryAvatar: View {
                     }
                 }
                 .overlay {
-                    if let picture {
+                    if let image {
+                        Image(nsImage: image).resizable().interpolation(.high).aspectRatio(contentMode: .fill)
+                            .clipShape(Circle())
+                    } else if let picture {
                         AsyncImage(url: picture) { image in image.resizable().aspectRatio(contentMode: .fill) } placeholder: { Color.clear }
                             .clipShape(Circle())
                     }
@@ -121,9 +127,16 @@ extension Color {
 }
 
 extension LibraryAvatar {
-    init(friend: NextendoFriend, size: CGFloat, showsStatus: Bool = false) {
+    init(friend: NextendoFriend, size: CGFloat, showsStatus: Bool = false, image: NSImage? = nil) {
         self.init(name: friend.name, seed: friend.pid, size: size, status: showsStatus ? friend.status : nil,
-                  picture: friend.avatarURL, color: friend.color, favorite: friend.favorite && showsStatus)
+                  picture: friend.avatarURL, color: friend.color, image: image, favorite: friend.favorite && showsStatus)
+    }
+
+    /// The signed-in account's badge.
+    init(account model: StudioModel, size: CGFloat) {
+        let pid = model.nextendoAccount?.identity?.pid ?? 0
+        self.init(name: model.nextendoAccount?.identity?.username, seed: pid, size: size,
+                  image: pid > 0 ? model.nextendoAvatarImages[pid] : nil)
     }
 }
 
@@ -135,7 +148,7 @@ private struct LibraryTopBar: View {
             Button { model.libraryScreen = model.libraryScreen == .friends ? .home : .friends } label: {
                 HStack(spacing: 10) {
                     ZStack(alignment: .topTrailing) {
-                        LibraryAvatar(name: accountName, seed: model.nextendoAccount?.identity?.pid ?? 0, size: 42)
+                        LibraryAvatar(account: model, size: 42)
                             .overlay(Circle().strokeBorder(model.libraryScreen == .friends ? StudioStyle.signal : .white.opacity(0.15), lineWidth: 2))
                         if let pending = model.nextendoFriends?.requests.count, pending > 0 {
                             Text(verbatim: "\(pending)").font(.system(size: 10, weight: .bold)).foregroundStyle(.black)
@@ -145,7 +158,7 @@ private struct LibraryTopBar: View {
                     // Up to five friends online beside the player, as small badges.
                     HStack(spacing: -8) {
                         ForEach(model.libraryFriends.filter(\.isOnline).prefix(5)) { friend in
-                            LibraryAvatar(friend: friend, size: 28)
+                            LibraryAvatar(friend: friend, size: 28, image: model.nextendoAvatarImages[friend.pid])
                                 .overlay(Circle().strokeBorder(StudioStyle.ground, lineWidth: 2))
                         }
                     }
@@ -164,8 +177,6 @@ private struct LibraryTopBar: View {
             }
         }
     }
-
-    private var accountName: String? { model.nextendoAccount?.identity?.username }
 }
 
 // MARK: Home
@@ -371,7 +382,7 @@ private struct LibraryFriendsScreen: View {
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 6) {
             VStack(alignment: .leading, spacing: 8) {
-                LibraryAvatar(name: model.nextendoAccount?.identity?.username, seed: model.nextendoAccount?.identity?.pid ?? 0, size: 64)
+                LibraryAvatar(account: model, size: 64)
                 Text(verbatim: model.nextendoAccount?.identity?.username ?? t("Not signed in to Nextendo"))
                     .font(.system(size: 17, weight: .semibold)).lineLimit(1)
                 if let code = model.nextendoAccount?.identity?.friendCode {
@@ -440,7 +451,7 @@ private struct LibraryFriendsScreen: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 14)], alignment: .leading, spacing: 14) {
                 ForEach(friends) { friend in
                     VStack(spacing: 10) {
-                        LibraryAvatar(friend: friend, size: 72, showsStatus: true)
+                        LibraryAvatar(friend: friend, size: 72, showsStatus: true, image: model.nextendoAvatarImages[friend.pid])
                         Text(verbatim: friend.name).font(.system(size: 13, weight: .medium)).lineLimit(1)
                         Text(model.libraryFriendActivity(friend)).font(.system(size: 11))
                             .foregroundStyle(friend.isOnline ? .white.opacity(0.85) : StudioStyle.muted).lineLimit(2).multilineTextAlignment(.center)
@@ -460,7 +471,7 @@ private struct LibraryFriendsScreen: View {
             VStack(spacing: 10) {
                 ForEach(people) { friend in
                     HStack(spacing: 14) {
-                        LibraryAvatar(friend: friend, size: 44)
+                        LibraryAvatar(friend: friend, size: 44, image: model.nextendoAvatarImages[friend.pid])
                         Text(verbatim: friend.name).font(.system(size: 14, weight: .medium))
                         Spacer()
                         if received {

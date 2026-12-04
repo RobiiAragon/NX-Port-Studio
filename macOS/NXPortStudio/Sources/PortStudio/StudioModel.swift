@@ -106,6 +106,10 @@ final class StudioModel {
     var nextendoGameNames: [String: String] = [:]
     var isChangingNextendoNotifications = false
     var isChangingNextendoAgent = false
+    /// Nextendo profile pictures by PID, for the Library's avatars; a player without one is absent.
+    var nextendoAvatarImages: [UInt64: NSImage] = [:]
+    @ObservationIgnored var isLoadingNextendoAvatars = false
+    @ObservationIgnored let nextendoAvatars: NextendoAvatars
     @ObservationIgnored let nextendoAgentClient = NextendoAgentAdminClient()
     @ObservationIgnored let nextendoPreferences: UserDefaults
     @ObservationIgnored let nextendoAccountService: NextendoAccountService
@@ -133,12 +137,14 @@ final class StudioModel {
          nextendoPreferences: UserDefaults = .standard,
          nextendoAccountService: NextendoAccountService = NextendoAccountService(),
          nextendoCatalogService: NextendoCatalogService = NextendoCatalogService(),
+         nextendoAvatars: NextendoAvatars = NextendoAvatars(),
          nextendoBrowserOpener: @escaping @MainActor @Sendable (URL) -> Bool = { NSWorkspace.shared.open($0) }) {
         self.localRelayService = localRelayService
         self.nextendoPreferences = nextendoPreferences
         self.nextendoClientID = nextendoPreferences.string(forKey: "nextendoClientID") ?? ""
         self.nextendoAccountService = nextendoAccountService
         self.nextendoCatalogService = nextendoCatalogService
+        self.nextendoAvatars = nextendoAvatars
         self.nextendoBrowserOpener = nextendoBrowserOpener
     }
 
