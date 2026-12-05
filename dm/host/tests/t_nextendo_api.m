@@ -23,6 +23,7 @@ dm_nextendo_api_provider dm_nextendo_api_transport_provider(void) { return insta
 NSString *dm_nextendo_api_bearer(const char *resource) { (void)resource;return linked ? @"synthetic-proof" : nil; }
 NSData *dm_nextendo_api_identity(const char *resource) { (void)resource;return linked ? [NSData dataWithBytes:"id" length:2] : nil; }
 bool dm_nextendo_api_passive_valid(NSString *proof,uint64_t generation) { return linked && generation==7 && [proof isEqual:@"synthetic-proof"]; }
+bool dm_nextendo_api_passive_friends_valid(NSString *proof,uint64_t generation) { return linked && generation==8 && [proof isEqual:@"synthetic-proof"]; }
 void dm_guest_host_wait_begin(void) { waits++; }
 void dm_guest_host_wait_end(void) { waits--; }
 static bool transport(const char *url,const char *method,const char *authorization,const uint8_t *body,size_t body_size,
@@ -50,7 +51,8 @@ static void agentTransport(void) {
     CHECK(!dm_nextendo_api_request("me",NULL,0,output,sizeof output,&size));
     CHECK(!dm_nextendo_api_request("presence",(const uint8_t*)"{}",2,output,sizeof output,&size));
     CHECK(!dm_nextendo_api_request_passive("presence",(const uint8_t*)"{}",2,output,sizeof output,&size,@"synthetic-proof",7));
-    CHECK(provider_requests==4 && requests==http && !waits); // no bearer and no HTTP from this process
+    CHECK(!dm_nextendo_api_request_passive("friends",NULL,0,output,sizeof output,&size,@"synthetic-proof",8));
+    CHECK(provider_requests==5 && requests==http && !waits); // no bearer and no HTTP from this process
     int asked=provider_requests;
     CHECK(dm_nextendo_api_request_passive("presence",(const uint8_t*)"{}",2,output,sizeof output,&size,@"synthetic-proof",8)!=0 && !size);
     CHECK(dm_nextendo_api_request("../friends",NULL,0,output,sizeof output,&size)!=0 && dm_nextendo_api_request("friends",(const uint8_t*)"{}",2,output,sizeof output,&size)!=0);
@@ -91,6 +93,12 @@ int main(void) { @autoreleasepool {
     CHECK(!dm_nextendo_api_request_passive("presence",(const uint8_t*)"{}",2,output,sizeof output,&size,@"synthetic-proof",7));
     int passive_requests=requests;
     CHECK(dm_nextendo_api_request_passive("presence",(const uint8_t*)"{}",2,output,sizeof output,&size,@"synthetic-proof",8)!=0 && !size && requests==passive_requests);
+    // The notification poll: a passive GET friends checks the friends proof, never the presence one, and takes no body; me is never passive.
+    CHECK(!dm_nextendo_api_request_passive("friends",NULL,0,output,sizeof output,&size,@"synthetic-proof",8) && size==14 && requests==passive_requests+1);
+    passive_requests=requests;
+    CHECK(dm_nextendo_api_request_passive("friends",NULL,0,output,sizeof output,&size,@"synthetic-proof",7)!=0 && !size);
+    CHECK(dm_nextendo_api_request_passive("friends",(const uint8_t*)"{}",2,output,sizeof output,&size,@"synthetic-proof",8)!=0 && !size);
+    CHECK(dm_nextendo_api_request_passive("me",NULL,0,output,sizeof output,&size,@"synthetic-proof",8)!=0 && !size && requests==passive_requests);
     for (unsigned status=300;status<=500;status+=100) { response_status=status; CHECK(dm_nextendo_api_request("friends",NULL,0,output,sizeof output,&size)!=0 && !size); }
     response_status=200; oversized=true; CHECK(dm_nextendo_api_request("friends",NULL,0,output,sizeof output,&size)!=0 && !size); oversized=false;
     transport_failed=true; CHECK(dm_nextendo_api_request("friends",NULL,0,output,sizeof output,&size)!=0 && !size); transport_failed=false;

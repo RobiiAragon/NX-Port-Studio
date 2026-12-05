@@ -684,6 +684,22 @@ nextendo-passive: $(B)/t_nextendo_passive
 nextendo-passive-sanitize: $(B)/t_nextendo_passive_asan
 	$(ASAN_ENV) $(B)/t_nextendo_passive_asan
 
+# In-game Nextendo notifications: the friends diff, its text and the passive poll (t_nextendo_notify.m), and the card the
+# front end draws (t_nextendo_toast.m, on a plain CALayer in place of the game's CAMetalLayer).
+NOTIFY_DEPS = ../nextendo_notify.h ../nextendo_api_apple.h ../nextendo_account.h social_profile/game_profile.h
+$(B)/t_nextendo_notify: t_nextendo_notify.m ../hle_nextendo_notify_apple.m $(NOTIFY_DEPS) | $(B)
+	$(CLANG) -O1 -g -fobjc-arc -Wall -Wextra -Werror -DDM_NEXTENDO_NOTIFY_TEST -Isocial_profile -o $@ t_nextendo_notify.m ../hle_nextendo_notify_apple.m -framework Foundation
+$(B)/t_nextendo_notify_asan: t_nextendo_notify.m ../hle_nextendo_notify_apple.m $(NOTIFY_DEPS) | $(B)
+	$(CLANG) -O1 -g -fobjc-arc -Wall -Wextra -Werror -DDM_NEXTENDO_NOTIFY_TEST -Isocial_profile -fsanitize=address,undefined -fno-omit-frame-pointer -o $@ t_nextendo_notify.m ../hle_nextendo_notify_apple.m -framework Foundation
+$(B)/t_nextendo_toast: t_nextendo_toast.m ../hle_nextendo_toast_apple.m ../nextendo_notify.h ../front.h | $(B)
+	$(CLANG) -O1 -g -fobjc-arc -Wall -Wextra -Werror -o $@ t_nextendo_toast.m ../hle_nextendo_toast_apple.m -framework Foundation -framework QuartzCore -framework ImageIO -framework CoreGraphics
+.PHONY: nextendo-notify nextendo-notify-sanitize
+nextendo-notify: $(B)/t_nextendo_notify $(B)/t_nextendo_toast
+	$(B)/t_nextendo_notify
+	$(B)/t_nextendo_toast
+nextendo-notify-sanitize: $(B)/t_nextendo_notify_asan
+	$(B)/t_nextendo_notify_asan
+
 # A native blocking notification wait must release the thread's guest core.
 $(B)/t_notify_sched: t_notify_sched.c t_condvar_stub.c ../hle_thread.c ../hle_oe.c ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -DDM_TEST_THREAD_ENTER -I.. $(GINC) -o $@ t_notify_sched.c t_condvar_stub.c

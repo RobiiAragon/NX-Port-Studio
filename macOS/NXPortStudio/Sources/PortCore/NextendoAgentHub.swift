@@ -1,5 +1,6 @@
 // The agent's hub (docs/nextendo-agent.md, phase 3): while no game runs, it keeps
-// polling the account so Studio can show friends and the Mac can notify. Nextendo has
+// polling the account so Studio can show friends and the Mac can notify; while a port
+// runs, the port shows the same news in-game and the hub's macOS banners stay quiet. Nextendo has
 // no push channel, so everything here is a bounded poll.
 import Foundation
 
@@ -191,8 +192,9 @@ public actor NextendoAgentHub {
     private func report(_ view: NextendoFriendsView, generation: UInt64) async {
         let online = Set(view.friends.filter(\.isOnline).map(\.pid)), requests = Set(view.requests.map(\.pid))
         defer { baseline = (generation, online, requests) }
-        // The first snapshot of an account only sets what is already true.
-        guard let previous = baseline, previous.generation == generation, settings.notifications else { return }
+        // The first snapshot of an account only sets what is already true. While a port is open it shows these
+        // itself, over the game (dm/host/hle_nextendo_notify_apple.m): a macOS banner would say it twice.
+        guard let previous = baseline, previous.generation == generation, settings.notifications, connectedPorts() == 0 else { return }
         let names = view.friends.contains { $0.isOnline && !previous.online.contains($0.pid) } ? games() : [:]
         for friend in view.friends where friend.isOnline && !previous.online.contains(friend.pid) {
             await notifier.post(.online(friend, game: friend.titleID.flatMap { names[$0] }))

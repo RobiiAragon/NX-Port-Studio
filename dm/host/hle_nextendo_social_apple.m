@@ -2,6 +2,7 @@
 #import "nextendo_api_apple.h"
 #include "nextendo_social.h"
 #include "nextendo_account.h"
+#include "nextendo_notify.h"
 #include <CommonCrypto/CommonDigest.h>
 #include <pthread.h>
 #include <math.h>
@@ -163,4 +164,5 @@ static void presence_refresh_start(void) {
     if (pthread_create(&thread,&attributes,presence_refresh,NULL)) social_trace("op=api.presence.refresh result=no-thread");
     pthread_attr_destroy(&attributes);
 }
-void dm_nextendo_social_presence_start(void) { static pthread_once_t once=PTHREAD_ONCE_INIT; pthread_once(&once,presence_refresh_start); }
+// The friends notifications start with it: both run while this game is online (hle_nextendo_notify_apple.m).
+void dm_nextendo_social_presence_start(void) { static pthread_once_t once=PTHREAD_ONCE_INIT; pthread_once(&once,presence_refresh_start); dm_nextendo_notify_start(); }
