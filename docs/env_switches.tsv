@@ -103,6 +103,7 @@ DM_NET_UDP_KEEP	diagnostic	0 closes a Nextendo UDP socket at once instead of hol
 DM_NEXTENDO_AGENT	diagnostic	0 skips NX Port Studio's Nextendo agent: a Mac port reads the saved account, renews it and sends its friends and presence requests by itself, as before the agent (docs/nextendo-agent.md)
 DM_NEXTENDO_BCAT_DIR	path	Private title/version calendar recipe and validated seed snapshot; runtime checks for public HTTPS updates when online services are enabled
 DM_NEXTENDO_CLIENT_ID	switch	Public OAuth application identifier embedded in mobile account setup; never a client secret
+DM_NEXTENDO_NOTIFY	diagnostic	0 turns off the in-game friend notifications: no friends poll and no cards over the game (hle_nextendo_notify_apple.m)
 DM_NEXTENDO_PEER_COLLECTION	path	Optional iOS build-time directory of already-approved title/host peer certificates; defaults to Studio's local collection
 DM_NEXTENDO_ROUTES	path	Private reviewed Nextendo route-policy TSV with exact host and certificate constraints
 DM_NEXTENDO_SERVICES_DIR	path	Validated game service profile directory for Nextendo

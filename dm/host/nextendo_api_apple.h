@@ -18,13 +18,17 @@ NSData *dm_nextendo_api_identity(const char *resource);
 // A nonzero generation identifies this validated proof's current local lifetime.
 NSString *dm_nextendo_api_passive_bearer(uint64_t *generation);
 bool dm_nextendo_api_passive_valid(NSString *proof, uint64_t generation);
+// The same memory-only authorization for the friends scope: the notification poll's GET friends.
+NSString *dm_nextendo_api_passive_friends_bearer(uint64_t *generation);
+bool dm_nextendo_api_passive_friends_valid(NSString *proof, uint64_t generation);
 bool dm_nextendo_api_baas_namespace(const char *kind);
 uint32_t dm_nextendo_api_baas_id(uint64_t *output);
 // Only the canonical provider's friends, me and presence resources are admitted.
 uint32_t dm_nextendo_api_request(const char *resource, const uint8_t *body, size_t body_size,
                                uint8_t *output, size_t capacity, size_t *output_size);
-// Presence-only canonical transport, authorized by a current memory snapshot. The
-// caller retains the exact proof/generation across publication and completion.
+// Passive canonical transport, authorized by a current memory snapshot: presence (with a body,
+// the presence proof) or friends (GET, the friends proof). The caller retains the exact
+// proof/generation across publication and completion.
 uint32_t dm_nextendo_api_request_passive(const char *resource, const uint8_t *body, size_t body_size,
     uint8_t *output, size_t capacity, size_t *output_size, NSString *proof, uint64_t generation);
 #ifdef DM_NEXTENDO_API_TEST

@@ -24,6 +24,7 @@ static OSStatus fixtureCopy(CFDictionaryRef query,CFTypeRef *out) {
 #include "../nextendo_social.h"
 #define CHECK(x) do { checks++; if(!(x)){failures++;fprintf(stderr,"Passive social check failed at %d\n",__LINE__);} } while(0)
 dm_net_mode_t dm_net_mode(void){return mode;}
+void dm_nextendo_notify_start(void){} // the friends notifications have their own test (t_nextendo_notify.m)
 void dm_guest_host_wait_begin(void){atomic_fetch_add(&waitsBegun,1);}
 void dm_guest_host_wait_end(void){atomic_fetch_add(&waitsEnded,1);}
 int hle_signal_system_event_binding(uint64_t binding){(void)binding;abort();}
@@ -110,9 +111,18 @@ static void resourcePermissions(void) {
     setRecord(valid);CHECK(!dm_nextendo_account_authorize_local());
     uint64_t generation=0;NSString *proof=passive(&generation);CHECK(proof&&generation);
     uint8_t bytes[256];size_t count=99;unsigned http=httpRequests;reads=providerReads;
-    CHECK(dm_nextendo_api_request_passive("friends",NULL,0,bytes,sizeof bytes,&count,proof,generation)!=0&&!count&&httpRequests==http);
     CHECK(dm_nextendo_api_request_passive("me",NULL,0,bytes,sizeof bytes,&count,proof,generation)!=0&&!count&&httpRequests==http);
+    // The notification poll reads friends from the same memory snapshot, by its own scope, with no Keychain or provider read.
+    uint64_t friendsGeneration=0;NSString *friendsProof=dm_nextendo_api_passive_friends_bearer(&friendsGeneration);
+    CHECK(friendsProof&&friendsGeneration==generation);
+    CHECK(!dm_nextendo_api_request_passive("friends",NULL,0,bytes,sizeof bytes,&count,friendsProof,friendsGeneration)&&httpRequests==http+1);
+    CHECK(dm_nextendo_api_request_passive("friends",NULL,0,bytes,sizeof bytes,&count,friendsProof,friendsGeneration+1)!=0&&httpRequests==http+1);
     expectNoReads(reads,kc);
+    NSMutableDictionary *presenceOnly=grant.mutableCopy;presenceOnly[@"scopes"]=@[@"presence"];setRecord(withGrant(valid,presenceOnly));
+    CHECK(!dm_nextendo_account_authorize_local());reads=providerReads;kc=keychainReads;
+    CHECK(passive(&generation)!=nil&&!dm_nextendo_api_passive_friends_bearer(&friendsGeneration)&&!friendsGeneration);
+    CHECK(dm_nextendo_api_request_passive("friends",NULL,0,bytes,sizeof bytes,&count,passive(&generation),generation)!=0&&httpRequests==http+1);
+    expectNoReads(reads,kc);http=httpRequests;setRecord(valid);
     NSData *identity=dm_nextendo_api_identity("friends");CHECK(identity.length==32);
     NSMutableDictionary *rotated=grant.mutableCopy;rotated[@"access_token"]=@"synthetic-own-oauth-rotated";
     setRecord(withGrant(valid,rotated));CHECK(![identity isEqual:dm_nextendo_api_identity("friends")]);

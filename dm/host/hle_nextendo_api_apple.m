@@ -117,6 +117,10 @@ static dm_nextendo_api_transport test_transport;
 void dm_nextendo_api_test_transport(dm_nextendo_api_transport transport) { test_transport = transport; }
 #endif
 
+// A passive request is checked against the proof of its own scope.
+static bool passive_valid(bool friends, NSString *proof, uint64_t generation) {
+    return friends ? dm_nextendo_api_passive_friends_valid(proof, generation) : dm_nextendo_api_passive_valid(proof, generation);
+}
 static uint32_t api_request(const char *resource, const uint8_t *body, size_t body_size,
     uint8_t *output, size_t capacity, size_t *output_size, NSString *proof, uint64_t generation, bool passive) { @autoreleasepool {
     if (output_size) *output_size = 0;
@@ -124,19 +128,20 @@ static uint32_t api_request(const char *resource, const uint8_t *body, size_t bo
     BOOL presence = !strcmp(resource,"presence");
     if (!presence && strcmp(resource,"friends") && strcmp(resource,"me")) return DM_ACCOUNT_FAIL;
     dm_account_trace_api_operation operation=presence?DM_ACCOUNT_API_PRESENCE:!strcmp(resource,"friends")?DM_ACCOUNT_API_FRIENDS:DM_ACCOUNT_API_ME;
-    if ((!presence && (body_size||passive)) || (presence && !body_size)) return DM_ACCOUNT_FAIL;
+    BOOL friends = operation == DM_ACCOUNT_API_FRIENDS;
+    if ((!presence && body_size) || (presence && !body_size) || (passive && !presence && !friends)) return DM_ACCOUNT_FAIL;
     dm_nextendo_api_provider provider = dm_nextendo_api_transport_provider();
     if (provider) {
         // The embedder's agent holds the grant and sends the request: no bearer here.
-        if (passive ? !dm_nextendo_api_passive_valid(proof, generation) : !dm_nextendo_api_identity(resource)) return DM_ACCOUNT_FAIL;
+        if (passive ? !passive_valid(friends, proof, generation) : !dm_nextendo_api_identity(resource)) return DM_ACCOUNT_FAIL;
         size_t size = 0; unsigned status = 0;
         dm_guest_host_wait_begin(); bool sent = provider(resource, body, body_size, output, capacity, &size, &status); dm_guest_host_wait_end();
         dm_account_trace_api(operation, sent && status >= 100 && status <= 599 ? status : 0);
-        if (!sent || status < 200 || status >= 300 || size > capacity || (passive && !dm_nextendo_api_passive_valid(proof, generation))) return DM_ACCOUNT_FAIL;
+        if (!sent || status < 200 || status >= 300 || size > capacity || (passive && !passive_valid(friends, proof, generation))) return DM_ACCOUNT_FAIL;
         *output_size = size; return 0;
     }
     if (!passive) proof = dm_nextendo_api_bearer(resource);
-    if (!proof.length || (passive && !dm_nextendo_api_passive_valid(proof, generation))) return DM_ACCOUNT_FAIL;
+    if (!proof.length || (passive && !passive_valid(friends, proof, generation))) return DM_ACCOUNT_FAIL;
     NSString *authorization = [@"Bearer " stringByAppendingString:proof];
     NSString *resourceName = [NSString stringWithUTF8String:resource]; if (!resourceName) return DM_ACCOUNT_FAIL;
     NSString *url = [@"https://nextendo.network/api/" stringByAppendingString:resourceName];
@@ -151,7 +156,7 @@ static uint32_t api_request(const char *resource, const uint8_t *body, size_t bo
         bool transferred=test_transport(url.UTF8String,method.UTF8String,authorization.UTF8String,body,body_size,output,capacity,&size,&status);
         dm_account_trace_api(operation,status);
         if (!transferred ||
-            status < 200 || status >= 300 || size > capacity || (passive && !dm_nextendo_api_passive_valid(proof, generation))) return DM_ACCOUNT_FAIL;
+            status < 200 || status >= 300 || size > capacity || (passive && !passive_valid(friends, proof, generation))) return DM_ACCOUNT_FAIL;
         *output_size = size; return 0;
     }
 #endif
@@ -173,7 +178,7 @@ static uint32_t api_request(const char *resource, const uint8_t *body, size_t bo
     [transfer.lock lock];
     BOOL valid = !transfer.failed && transfer.status >= 200 && transfer.status < 300 && transfer.data.length <= capacity;
     unsigned status=transfer.status>=100&&transfer.status<=599?(unsigned)transfer.status:0;
-    valid = valid && (!passive || dm_nextendo_api_passive_valid(proof, generation));
+    valid = valid && (!passive || passive_valid(friends, proof, generation));
     if (valid) { memcpy(output,transfer.data.bytes,transfer.data.length); *output_size = transfer.data.length; }
     [transfer.lock unlock]; [session finishTasksAndInvalidate];
     dm_account_trace_api(operation,status);

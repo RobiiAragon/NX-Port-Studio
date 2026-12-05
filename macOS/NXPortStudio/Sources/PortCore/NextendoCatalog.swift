@@ -249,3 +249,30 @@ private struct NextendoStrictJSON {
         throw NextendoCatalogError.invalidDocument
     }
 }
+
+/// What the Library says about an installed port and Nextendo, from the signed catalog.
+/// It is the service's policy for the title and version, not proof that this port plays online:
+/// the build already prepares the routes and the exact-build adapter for every listed game.
+public enum NextendoPortStatus: Sendable, Equatable {
+    /// Nextendo accepts this version.
+    case accepted
+    /// Nextendo serves the game, but another version: the one to pack instead.
+    case needsVersion(String)
+    /// Nextendo lists the game but does not serve it now (turned off, or a policy this Studio does not support).
+    case unavailable
+}
+
+extension NextendoCatalogSnapshot {
+    /// The port's status, or nil when the catalog says nothing about it: the game is not listed,
+    /// the catalog is missing or expired, or the port does not record its version.
+    public func portStatus(titleID: String, version: String, at now: Date = Date()) -> NextendoPortStatus? {
+        switch evaluate(titleID: titleID, installedVersion: version.isEmpty ? nil : version, at: now) {
+        case .accepted: return .accepted
+        case .versionNotAccepted(let accepted):
+            let policy = catalog?.games.first { $0.titleIDs.contains(titleID.lowercased()) }
+            return (policy?.recommendedVersion ?? accepted.first).map(NextendoPortStatus.needsVersion)
+        case .disabled, .unsupportedCapabilities, .unsupportedPolicy: return .unavailable
+        case .notListed, .catalogUnavailable, .catalogExpired, .versionUnknown: return nil
+        }
+    }
+}
