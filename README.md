@@ -12,7 +12,7 @@
 
 I build this independent project on [seedds/nxnative](https://github.com/seedds/nxnative). I preserve credit for the upstream native-execution engine and its authors, including their original MIT notice. See [Credits](CREDITS.md) and [License](LICENSE).
 
-> **1.7.1:** Nextendo online play reaches iPhone ports: Animal Crossing: New Horizons opened its island on my iPhone with a Dodo Code and my Mac visited it. [Release notes and test limits](docs/releases/1.7.1.md).
+> **1.8.0:** Studio becomes a launcher: a Library of my Mac ports with my Nextendo account, friends and each game's Nextendo status, friend notifications inside the games, and Super Mario Bros. Wonder online on the Mac. [Release notes and test limits](docs/releases/1.8.0.md).
 
 I include **JKSV save ZIP import/export** in Studio and newly built Mac/iPhone ports, with retained previous saves, folder access and Files sharing on iOS. See [save transfer and its validation limits](docs/save-data.md).
 
@@ -20,11 +20,13 @@ I include **JKSV save ZIP import/export** in Studio and newly built Mac/iPhone p
 
 I captured the running macOS app in English.
 
-![New port — choose your inputs and Apple platform](docs/images/en/studio-new-port.jpg)
+![Library — installed ports, my Nextendo account and each game's Nextendo status](docs/images/en/studio-library.jpg)
 
-| Versioned system resources | Local room discovery |
+I covered the game icons in the Library: they belong to the games' publishers.
+
+| New port | Nextendo service catalog |
 | :---: | :---: |
-| [![Firmware resource library](docs/images/en/studio-firmware.jpg)](docs/images/en/studio-firmware.jpg) | [![Local discovery bridge, shown inactive](docs/images/en/studio-local-play.jpg)](docs/images/en/studio-local-play.jpg) |
+| [![New port — choose your game files and Apple platform](docs/images/en/studio-new-port.jpg)](docs/images/en/studio-new-port.jpg) | [![Nextendo's signed service catalog](docs/images/en/studio-nextendo.jpg)](docs/images/en/studio-nextendo.jpg) |
 
 ## One workspace, from input to app
 

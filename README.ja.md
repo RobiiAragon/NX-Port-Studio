@@ -6,7 +6,7 @@
 
 私の独立プロジェクトは[seeddsのnxnative](https://github.com/seedds/nxnative)を基盤としています。元のエンジンの作者、MITライセンス、著作権表示を保持しています。[クレジット](CREDITS.md)と[ライセンス](LICENSE)をご確認ください。
 
-> **1.7.1:** NextendoでのオンラインプレイがiPhone移植版でも動きます。私のiPhoneの『あつまれ どうぶつの森』がドードーコードで島を開き、私のMacがその島を訪問しました。[リリースノートと制限](docs/releases/1.7.1.md)。
+> **1.8.0:** Studioがランチャーになりました。Macの移植アプリのライブラリに、私のNextendoアカウント、フレンド、各ゲームのNextendo対応状況を表示します。ゲーム内のフレンド通知と、Macでの『スーパーマリオブラザーズ ワンダー』のオンラインプレイにも対応しました。[リリースノートと制限](docs/releases/1.8.0.md)。
 
 私はStudioと新しく作成するMac/iPhone移植版に**JKSV ZIPの読み込み・書き出し**を追加し、以前のセーブの保持、フォルダ表示、iOSのファイル共有に対応しています。[転送方法と検証範囲](docs/save-data.md)をご確認ください。
 
@@ -14,11 +14,13 @@
 
 初期言語はスペイン語です。言語選択では英語、フランス語、日本語、簡体字中国語にも切り替えられます。アプリの表示言語とゲームの言語は別々に設定します。
 
-![日本語の新しい移植アプリ作成画面](docs/images/ja/studio-new-port.jpg)
+![ライブラリ — インストール済みの移植アプリ、私のNextendoアカウント、各ゲームのNextendo対応状況](docs/images/ja/studio-library.jpg)
 
-| システムリソース | ローカルルームの検出 |
+ライブラリのゲームアイコンは、各パブリッシャーのものなので隠しています。
+
+| 新しい移植アプリ | Nextendoサービスカタログ |
 | :---: | :---: |
-| [![ファームウェアリソースの管理画面](docs/images/ja/studio-firmware.jpg)](docs/images/ja/studio-firmware.jpg) | [![ローカル検出ブリッジの画面](docs/images/ja/studio-local-play.jpg)](docs/images/ja/studio-local-play.jpg) |
+| [![新しい移植アプリ — ゲームファイルとAppleプラットフォーム](docs/images/ja/studio-new-port.jpg)](docs/images/ja/studio-new-port.jpg) | [![Nextendoの署名済みサービスカタログ](docs/images/ja/studio-nextendo.jpg)](docs/images/ja/studio-nextendo.jpg) |
 
 ## 主な機能
 

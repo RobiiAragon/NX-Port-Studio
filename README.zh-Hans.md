@@ -6,7 +6,7 @@
 
 我的独立项目基于 [seedds/nxnative](https://github.com/seedds/nxnative)，我保留了原引擎作者署名、MIT 许可和版权声明。请参阅[致谢](CREDITS.md)与[许可证](LICENSE)。
 
-> **1.7.1：**Nextendo 在线游戏扩展到 iPhone 移植版：我 iPhone 上的《集合啦！动物森友会》用 Dodo 代码开放了岛屿，我的 Mac 前去拜访。[发行说明与测试限制](docs/releases/1.7.1.md)。
+> **1.8.0：**Studio 成为启动器：游戏库展示我的 Mac 移植应用、我的 Nextendo 账户、好友以及每个游戏的 Nextendo 状态；游戏内新增好友通知；《超级马力欧兄弟 惊奇》在 Mac 上支持联网游玩。[发行说明与测试限制](docs/releases/1.8.0.md)。
 
 我在Studio与新构建的Mac/iPhone移植版中加入了**JKSV ZIP存档导入和导出**，保留旧存档，提供文件夹浏览与iOS文件共享。请参阅[存档传输与验证范围](docs/save-data.md)。
 
@@ -14,11 +14,13 @@
 
 界面默认使用西班牙语，也可切换为英语、法语、日语或简体中文。界面语言与游戏语言分别设置。
 
-![简体中文的新建移植应用界面](docs/images/zh-Hans/studio-new-port.jpg)
+![游戏库 — 已安装的移植应用、我的 Nextendo 账户和每个游戏的 Nextendo 状态](docs/images/zh-Hans/studio-library.jpg)
 
-| 系统资源 | 本地房间发现 |
+游戏库中的游戏图标属于各自的发行商，因此我将其遮盖。
+
+| 新建移植应用 | Nextendo 服务目录 |
 | :---: | :---: |
-| [![固件资源库](docs/images/zh-Hans/studio-firmware.jpg)](docs/images/zh-Hans/studio-firmware.jpg) | [![本地房间发现桥接](docs/images/zh-Hans/studio-local-play.jpg)](docs/images/zh-Hans/studio-local-play.jpg) |
+| [![新建移植应用 — 游戏文件与 Apple 平台](docs/images/zh-Hans/studio-new-port.jpg)](docs/images/zh-Hans/studio-new-port.jpg) | [![Nextendo 已签名的服务目录](docs/images/zh-Hans/studio-nextendo.jpg)](docs/images/zh-Hans/studio-nextendo.jpg) |
 
 ## 主要功能
 
