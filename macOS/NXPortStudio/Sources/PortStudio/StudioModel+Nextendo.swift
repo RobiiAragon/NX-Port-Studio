@@ -8,8 +8,19 @@ extension StudioModel {
         refreshNextendoAgentState()
         await reloadNextendoAccount()
         guard !Task.isCancelled else { return }
+        await loadNextendoCatalog()
+    }
+
+    /// The saved signed catalog, refreshed when it has expired: the Nextendo page lists it and the
+    /// Library reads each installed port's status from it.
+    func loadNextendoCatalog() async {
         nextendoCatalog = await nextendoCatalogService.snapshot()
         if nextendoCatalog?.freshness() != .fresh { await refreshNextendoCatalog() }
+    }
+
+    /// What the catalog says about an installed port, for the Library.
+    func nextendoStatus(of port: InstalledMacPort) -> NextendoPortStatus? {
+        nextendoCatalog?.portStatus(titleID: port.titleID, version: port.version)
     }
 
     func reloadNextendoAccount() async {

@@ -38,6 +38,20 @@ private actor CatalogHTTP: NextendoHTTPClient {
         XCTAssertEqual(catalog.evaluate(titleID: "0100152000022000", installedVersion: "4.0.1.0", at: now), .versionNotAccepted(["4.0.1"]))
         XCTAssertEqual(catalog.evaluate(titleID: "0100000000000001", installedVersion: "1", at: now), .notListed)
     }
+    func testPortStatusNamesTheVersionToPackAndSaysNothingForUnlistedGames() throws {
+        let off = game(ids: ["0100000000000002"], enabled: false)
+        let any = game(ids: ["0100000000000003"], capabilities: ["versions.any.v1"], versions: ["policy": "any"])
+        let catalog = try verifier.verify(signed(payload(games: [game(), off, any])), at: now)
+        let snapshot = NextendoCatalogSnapshot(catalog: catalog, fetchedAt: now, refreshError: nil)
+        XCTAssertEqual(snapshot.portStatus(titleID: "0100152000022000", version: "4.0.1", at: now), .accepted)
+        XCTAssertEqual(snapshot.portStatus(titleID: "0100152000022000", version: "3.0.5", at: now), .needsVersion("4.0.1"))
+        XCTAssertEqual(snapshot.portStatus(titleID: "0100000000000002", version: "1.0.0", at: now), .unavailable)
+        XCTAssertEqual(snapshot.portStatus(titleID: "0100000000000003", version: "", at: now), .accepted)
+        XCTAssertNil(snapshot.portStatus(titleID: "0100152000022000", version: "", at: now))
+        XCTAssertNil(snapshot.portStatus(titleID: "0100000000000001", version: "1.0.0", at: now))
+        XCTAssertNil(snapshot.portStatus(titleID: "0100152000022000", version: "4.0.1", at: now.addingTimeInterval(86_400)))
+        XCTAssertNil(NextendoCatalogSnapshot(catalog: nil, fetchedAt: nil, refreshError: nil).portStatus(titleID: "0100152000022000", version: "4.0.1"))
+    }
     func testTamperingUnknownKeyAndDuplicateJSONFail() throws {
         var envelope = try JSONSerialization.jsonObject(with: signed(payload())) as! [String: Any]
         envelope["payload"] = try payload(revision: 99).base64EncodedString()

@@ -209,6 +209,7 @@ private struct LibraryTitle: View {
                         Text(String(format: t("Last played %@"), played.formatted(.relative(presentation: .named).locale(StudioLocalization.shared.locale))))
                     }
                     engineNote(port)
+                    nextendoNote(port)
                 }
                 .font(.system(size: 12)).foregroundStyle(StudioStyle.muted)
             }
@@ -224,6 +225,21 @@ private struct LibraryTitle: View {
         case .newer: Label(t("Built with a newer engine than this Studio"), systemImage: "info.circle")
         case .different: Label(t("Built with another revision of the engine"), systemImage: "info.circle")
         case .unknown: EmptyView()
+        }
+    }
+
+    /// The signed catalog's word on this title and version; nothing when Nextendo does not list the game.
+    @ViewBuilder private func nextendoNote(_ port: InstalledMacPort) -> some View {
+        switch model.nextendoStatus(of: port) {
+        case .accepted?:
+            Label(t("Nextendo online"), systemImage: "globe")
+                .help(t("Nextendo accepts this version, and Studio's builds set up its online service. Whether the game plays online is checked game by game."))
+        case .needsVersion(let version)?:
+            Label(String(format: t("Nextendo needs version %@"), version), systemImage: "globe")
+                .help(t("Nextendo serves this game on another version. Pack that version in New port to play online."))
+        case .unavailable?:
+            Label(t("Not on Nextendo now"), systemImage: "globe").help(t("Nextendo lists this game but does not serve it now."))
+        case nil: EmptyView()
         }
     }
 
