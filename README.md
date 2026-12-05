@@ -22,7 +22,7 @@ I captured the running macOS app in English.
 
 ![Library — installed ports, my Nextendo account and each game's Nextendo status](docs/images/en/studio-library.jpg)
 
-I covered the game icons in the Library: they belong to the games' publishers.
+In the Library capture I replaced the focused game's name, version and title ID, and every game icon, with placeholders: the games belong to their publishers.
 
 | New port | Nextendo service catalog |
 | :---: | :---: |
