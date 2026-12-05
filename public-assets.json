@@ -28,79 +28,79 @@
       "provenance": "Original project vector banner, localized into zh-Hans; no game artwork."
     },
     {
+      "path": "docs/images/en/studio-library.jpg",
+      "sha256": "47d1505e094998d147268b8b8e6fa45b223d1c59264a51a37ce42802923a4e9b",
+      "provenance": "Studio 1.8.0 Library captured from my Mac in English; the game icons on the tiles are covered with flat neutral boxes, and only my own profile picture shows."
+    },
+    {
       "path": "docs/images/en/studio-new-port.jpg",
-      "sha256": "aed4288eadff84c8689ce3c4f175c0f8f96310b6fc8318ce92785381b4ade3c7",
-      "provenance": "Unaltered capture of the running Studio interface in en, reviewed independently on 2026-10-28; original UI only, no game artwork, key values or account details."
+      "sha256": "e17341ad791c06a45b146ff9947d94a241c4bb7d7aa868b88a6dea268480f086",
+      "provenance": "Studio 1.8.0 New port screen captured from my Mac in English; no game selected and no game artwork."
     },
     {
-      "path": "docs/images/en/studio-firmware.jpg",
-      "sha256": "fc50be6fa79fb09d22121cf90d2f444efce572b4d17d668ef3cb849fa28e83b5",
-      "provenance": "Unaltered capture of the running Studio interface in en, reviewed independently on 2026-10-28; original UI only, no game artwork, key values or account details."
+      "path": "docs/images/en/studio-nextendo.jpg",
+      "sha256": "0da6bc94bc1479ecc1698c40f58225883321360a147e45fcb2b102f6fe76c1e1",
+      "provenance": "Studio 1.8.0 Nextendo screen (signed service catalog) captured from my Mac in English; no game artwork, account code or friend data."
     },
     {
-      "path": "docs/images/en/studio-local-play.jpg",
-      "sha256": "fcf95e8f5f9dddeea570576639273622238ade7695898a2aa21bd6a2ce7d786c",
-      "provenance": "Unaltered capture of the running Studio interface in en, reviewed independently on 2026-10-28; original UI only, no game artwork, key values or account details."
+      "path": "docs/images/es/studio-library.jpg",
+      "sha256": "1a75056e0298cff35336baa2e63495a11b46f6ffa975b4d136c62471535436f2",
+      "provenance": "Studio 1.8.0 Library captured from my Mac in Spanish; the game icons on the tiles are covered with flat neutral boxes, and only my own profile picture shows."
     },
     {
       "path": "docs/images/es/studio-new-port.jpg",
-      "sha256": "5e3e6be5effb78c01c66253b48cea60feadb5f5d52ef66597fc6ec3560bfd8e9",
-      "provenance": "Unaltered capture of the running Studio interface in es, reviewed independently on 2026-10-28; original UI only, no game artwork, key values or account details."
+      "sha256": "cbb0fcf798dffb12b28572477fbdaf50056b30d42d738f7078df194849aabe60",
+      "provenance": "Studio 1.8.0 New port screen captured from my Mac in Spanish; no game selected and no game artwork."
     },
     {
-      "path": "docs/images/es/studio-firmware.jpg",
-      "sha256": "b41e97211dfddc9733233d037de79ba3137616ff6e243a99f66c8c96de8490b8",
-      "provenance": "Unaltered capture of the running Studio interface in es, reviewed independently on 2026-10-28; original UI only, no game artwork, key values or account details."
+      "path": "docs/images/es/studio-nextendo.jpg",
+      "sha256": "49e3e29b3ee4d8353a589a99a83255b85d71c512e4885bc95c5c1753c5a906c4",
+      "provenance": "Studio 1.8.0 Nextendo screen (signed service catalog) captured from my Mac in Spanish; no game artwork, account code or friend data."
     },
     {
-      "path": "docs/images/es/studio-local-play.jpg",
-      "sha256": "3113ea63ca4fd01916beda1aed396ef31f1282c49ecb1b838363cc7b714c2d8b",
-      "provenance": "Unaltered capture of the running Studio interface in es, reviewed independently on 2026-10-28; original UI only, no game artwork, key values or account details."
+      "path": "docs/images/fr/studio-library.jpg",
+      "sha256": "07130bc5e1702bd423328c778fa0ef3ac621ef04a66f6455e0df190dca50e237",
+      "provenance": "Studio 1.8.0 Library captured from my Mac in French; the game icons on the tiles are covered with flat neutral boxes, and only my own profile picture shows."
     },
     {
       "path": "docs/images/fr/studio-new-port.jpg",
-      "sha256": "900fbe8a2fa1b2ae637b201bf22a53ffe0fc7905796855008066d906cc833a51",
-      "provenance": "Unaltered capture of the running Studio interface in fr, reviewed independently on 2026-10-28; original UI only, no game artwork, key values or account details."
+      "sha256": "7b819db3a4d6d52126d07c8dfce687fbd5be9030bd25e06d3f6e953c148362ab",
+      "provenance": "Studio 1.8.0 New port screen captured from my Mac in French; no game selected and no game artwork."
     },
     {
-      "path": "docs/images/fr/studio-firmware.jpg",
-      "sha256": "21abc952a95ed0dcac5fb812e85026e63eb6ba3e01592956cdce5cae14e8c80a",
-      "provenance": "Unaltered capture of the running Studio interface in fr, reviewed independently on 2026-10-28; original UI only, no game artwork, key values or account details."
+      "path": "docs/images/fr/studio-nextendo.jpg",
+      "sha256": "90bd84088e5289661373923ac3b80efc96e4194f28c13994250fdc5978226055",
+      "provenance": "Studio 1.8.0 Nextendo screen (signed service catalog) captured from my Mac in French; no game artwork, account code or friend data."
     },
     {
-      "path": "docs/images/fr/studio-local-play.jpg",
-      "sha256": "59ca060365caade1db8e0c7b5feb08367dab73d84ec026e2240c199dc291f8ff",
-      "provenance": "Unaltered capture of the running Studio interface in fr, reviewed independently on 2026-10-28; original UI only, no game artwork, key values or account details."
+      "path": "docs/images/ja/studio-library.jpg",
+      "sha256": "a705c1bbff78b0fa3446ea3d706ca9c204ff6a9f99178b40cfe30922e4462ddf",
+      "provenance": "Studio 1.8.0 Library captured from my Mac in Japanese; the game icons on the tiles are covered with flat neutral boxes, and only my own profile picture shows."
     },
     {
       "path": "docs/images/ja/studio-new-port.jpg",
-      "sha256": "ec815cf9c779e3624e4b2773f9ab03ce95e02e4b48645edfd2e36484b81f4f39",
-      "provenance": "Unaltered capture of the running Studio interface in ja, reviewed independently on 2026-10-28; original UI only, no game artwork, key values or account details."
+      "sha256": "9fdf7563a1fbb77b1da3491514dfc731516107c58c6950d40bd6514a834dffbe",
+      "provenance": "Studio 1.8.0 New port screen captured from my Mac in Japanese; no game selected and no game artwork."
     },
     {
-      "path": "docs/images/ja/studio-firmware.jpg",
-      "sha256": "2b82bbacb31c0d0a0de673901d0b103ea3487cf01174cd671a22ed0e734b15a1",
-      "provenance": "Unaltered capture of the running Studio interface in ja, reviewed independently on 2026-10-28; original UI only, no game artwork, key values or account details."
+      "path": "docs/images/ja/studio-nextendo.jpg",
+      "sha256": "4022dccf204e3e19c9cfcbce525cc6df1a700cd441318a9a8a25708b07952069",
+      "provenance": "Studio 1.8.0 Nextendo screen (signed service catalog) captured from my Mac in Japanese; no game artwork, account code or friend data."
     },
     {
-      "path": "docs/images/ja/studio-local-play.jpg",
-      "sha256": "f5f4636fa24e9d0b18378ac29d0de683b9a5f7ad35da3852f59af245dfcaa789",
-      "provenance": "Unaltered capture of the running Studio interface in ja, reviewed independently on 2026-10-28; original UI only, no game artwork, key values or account details."
+      "path": "docs/images/zh-Hans/studio-library.jpg",
+      "sha256": "01ceca0032d060ebf80634e00992a9d35f6ddb57ad5df9f6dde889f3e2c28a7a",
+      "provenance": "Studio 1.8.0 Library captured from my Mac in Simplified Chinese; the game icons on the tiles are covered with flat neutral boxes, and only my own profile picture shows."
     },
     {
       "path": "docs/images/zh-Hans/studio-new-port.jpg",
-      "sha256": "39dc3e0bd6a1a393ed340055c440550c84ab637000bb50589101da26507c264b",
-      "provenance": "Unaltered capture of the running Studio interface in zh-Hans, reviewed independently on 2026-10-28; original UI only, no game artwork, key values or account details."
+      "sha256": "09cc475fca5fec7585b8bc5c78d0c98d746d1e4fe593108b736eb363cf16b8ce",
+      "provenance": "Studio 1.8.0 New port screen captured from my Mac in Simplified Chinese; no game selected and no game artwork."
     },
     {
-      "path": "docs/images/zh-Hans/studio-firmware.jpg",
-      "sha256": "8d03325127c31241d6cbc31a7018ca4a01ec4b4ffd411dffb58153ec3f2c2026",
-      "provenance": "Unaltered capture of the running Studio interface in zh-Hans, reviewed independently on 2026-10-28; original UI only, no game artwork, key values or account details."
-    },
-    {
-      "path": "docs/images/zh-Hans/studio-local-play.jpg",
-      "sha256": "f6caecbb32742ea05be03f1f22f9bc9855b411af20c6da605edbab0abcfbea1f",
-      "provenance": "Unaltered capture of the running Studio interface in zh-Hans, reviewed independently on 2026-10-28; original UI only, no game artwork, key values or account details."
+      "path": "docs/images/zh-Hans/studio-nextendo.jpg",
+      "sha256": "9f638b107e37b1129977739483f6d3a04d77be84b546a9c1be6fac3e6dcfccc8",
+      "provenance": "Studio 1.8.0 Nextendo screen (signed service catalog) captured from my Mac in Simplified Chinese; no game artwork, account code or friend data."
     }
   ]
 }

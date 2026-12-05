@@ -60,6 +60,9 @@ struct StudioView: View {
             }
         }
         .task { await model.reloadLibrary() }
+        // The account and the friends arrive after the first friends refresh at launch; their
+        // pictures load as soon as they do, not at the next minute's refresh.
+        .onChange(of: model.nextendoAvatarPIDs) { Task { await model.loadNextendoAvatars() } }
         .task {
             while !Task.isCancelled {
                 await model.refreshLibraryFriends()

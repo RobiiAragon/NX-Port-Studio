@@ -6,7 +6,7 @@
 
 Je m’appuie sur [nxnative de seedds](https://github.com/seedds/nxnative) pour ce projet indépendant. Je préserve les crédits des auteurs du moteur et leurs avis de copyright : [crédits](CREDITS.md), [licence MIT](LICENSE).
 
-> **1.7.1 :** le jeu en ligne avec Nextendo arrive sur les ports iPhone : Animal Crossing: New Horizons a ouvert son île sur mon iPhone avec un code Dodo et mon Mac l’a visitée. [Notes de version et limites des tests](docs/releases/1.7.1.md).
+> **1.8.0 :** Studio devient un lanceur : une Bibliothèque de mes ports Mac avec mon compte Nextendo, mes amis et l’état Nextendo de chaque jeu, des notifications d’amis dans les jeux, et Super Mario Bros. Wonder en ligne sur Mac. [Notes de version et limites des tests](docs/releases/1.8.0.md).
 
 J’intègre **l’importation et l’exportation des ZIP JKSV** dans Studio et les nouveaux portages Mac/iPhone, avec conservation des sauvegardes précédentes, accès aux dossiers et partage via Fichiers sur iOS. Voir [le transfert et ses limites de validation](docs/save-data.md).
 
@@ -16,11 +16,13 @@ L’importation reconnaît ZIP/7z, les sous-dossiers et les extensions en majusc
 
 L'interface démarre en espagnol. Son sélecteur propose aussi l'anglais, le français, le japonais et le chinois simplifié. La langue de l'interface et celle du jeu se règlent séparément.
 
-![Création d'un port dans l'interface française](docs/images/fr/studio-new-port.jpg)
+![Bibliothèque — ports installés, mon compte Nextendo et l'état Nextendo de chaque jeu](docs/images/fr/studio-library.jpg)
 
-| Ressources du système | Découverte des salons locaux |
+J'ai masqué les icônes des jeux dans la Bibliothèque : elles appartiennent à leurs éditeurs.
+
+| Nouveau portage | Catalogue des services Nextendo |
 | :---: | :---: |
-| [![Bibliothèque de ressources](docs/images/fr/studio-firmware.jpg)](docs/images/fr/studio-firmware.jpg) | [![Pont de découverte locale](docs/images/fr/studio-local-play.jpg)](docs/images/fr/studio-local-play.jpg) |
+| [![Nouveau portage — fichiers du jeu et plateforme Apple](docs/images/fr/studio-new-port.jpg)](docs/images/fr/studio-new-port.jpg) | [![Catalogue signé des services Nextendo](docs/images/fr/studio-nextendo.jpg)](docs/images/fr/studio-nextendo.jpg) |
 
 ## Fonctionnalités
 

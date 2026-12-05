@@ -177,7 +177,16 @@ extension StudioModel {
     func loadNextendoAvatars() async {
         guard !isLoadingNextendoAvatars else { return }
         isLoadingNextendoAvatars = true; defer { isLoadingNextendoAvatars = false }
-        let pids = nextendoAvatarPIDs, service = nextendoAvatars
+        var loaded: [UInt64] = []
+        // Players who arrive while a load runs (the account, then its friends) get their own pass.
+        while loaded != nextendoAvatarPIDs {
+            loaded = nextendoAvatarPIDs
+            await loadNextendoAvatars(loaded)
+        }
+    }
+
+    private func loadNextendoAvatars(_ pids: [UInt64]) async {
+        let service = nextendoAvatars
         let clientID = nextendoClientID.trimmingCharacters(in: .whitespacesAndNewlines)
         for pid in pids where nextendoAvatarImages[pid] == nil {
             if let data = await service.cached(pid) { setNextendoAvatar(pid, data) }

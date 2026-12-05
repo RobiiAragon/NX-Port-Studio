@@ -12,7 +12,7 @@
 
 Mi proyecto independiente está basado en [seedds/nxnative](https://github.com/seedds/nxnative). Conservo el reconocimiento al motor original, sus autores y el aviso MIT. Consulta los [créditos](CREDITS.md) y la [licencia](LICENSE).
 
-> **1.7.1:** el juego en línea con Nextendo llega a los ports de iPhone: Animal Crossing: New Horizons abrió su isla en mi iPhone con un PIN Dodo y mi Mac la visitó. [Notas de la versión y límites de las pruebas](docs/releases/1.7.1.md).
+> **1.8.0:** Studio se vuelve un lanzador: una Biblioteca de mis ports de Mac con mi cuenta de Nextendo, mis amigos y el estado de Nextendo de cada juego, avisos de amigos dentro de los juegos y Super Mario Bros. Wonder en línea en la Mac. [Notas de la versión y límites de las pruebas](docs/releases/1.8.0.md).
 
 Incluyo **importación y exportación de partidas ZIP de JKSV** en Studio y en los nuevos ports de Mac/iPhone, conservando la partida anterior, con acceso a sus carpetas y uso de Archivos en iOS. Consulta [la transferencia de partidas y sus límites de validación](docs/save-data.md).
 
@@ -22,11 +22,13 @@ La importación reconoce ZIP/7z, subcarpetas y extensiones en mayúsculas, con e
 
 Tomé estas capturas de la app funcionando en macOS, en español.
 
-![Nuevo port — archivos de entrada y plataforma Apple](docs/images/es/studio-new-port.jpg)
+![Biblioteca — ports instalados, mi cuenta de Nextendo y el estado de Nextendo de cada juego](docs/images/es/studio-library.jpg)
 
-| Recursos del sistema por versión | Descubrimiento de salas locales |
+Tapé los iconos de los juegos en la Biblioteca: pertenecen a sus editores.
+
+| Nuevo port | Catálogo de servicios de Nextendo |
 | :---: | :---: |
-| [![Biblioteca de recursos de firmware](docs/images/es/studio-firmware.jpg)](docs/images/es/studio-firmware.jpg) | [![Puente de descubrimiento local, desactivado](docs/images/es/studio-local-play.jpg)](docs/images/es/studio-local-play.jpg) |
+| [![Nuevo port — archivos del juego y plataforma Apple](docs/images/es/studio-new-port.jpg)](docs/images/es/studio-new-port.jpg) | [![Catálogo firmado de servicios de Nextendo](docs/images/es/studio-nextendo.jpg)](docs/images/es/studio-nextendo.jpg) |
 
 ## Del archivo a la app
 
