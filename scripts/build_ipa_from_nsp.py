@@ -2621,6 +2621,9 @@ def main(args=None):
         env['DM_NEXTENDO_SERVICES_DIR'] = str(services)
         env['DM_NEXTENDO_ROUTES'] = str(services / 'routes.tsv')
         env['DM_OPENSSL_ROOT'] = str(apple_crypto.prepare('macos'))
+        if not mac and 'DM_NEXTENDO_CLIENT_ID' not in env:   # an iOS project outside Studio: the client ID Studio saved, as a Mac app gets (nextendo_services.client_id)
+            client = nextendo_services.client_id()
+            if client: env['DM_NEXTENDO_CLIENT_ID'] = client
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         raise BuildError(f'Nextendo service preparation failed: {error}') from error
     PROG.end('public profile prepared; no account data bundled')
