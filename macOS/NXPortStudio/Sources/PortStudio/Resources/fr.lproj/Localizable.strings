@@ -505,3 +505,11 @@
 "Nextendo serves this game on another version. Pack that version in New port to play online." = "Nextendo sert ce jeu dans une autre version. Empaquetez cette version dans Nouveau portage pour jouer en ligne.";
 "Not on Nextendo now" = "Pas sur Nextendo pour l'instant";
 "Nextendo lists this game but does not serve it now." = "Nextendo liste ce jeu mais ne le sert pas pour l'instant.";
+"Ports on this device" = "Portages sur cet appareil";
+"Renew all" = "Tout renouveler";
+"Renew" = "Renouveler";
+"Apps signed with a free Apple account stop opening after 7 days. Renewing signs and installs them again from their Xcode project; saved games stay on the device." = "Les apps signées avec un compte Apple gratuit ne s'ouvrent plus après 7 jours. Renouveler les signe et les installe de nouveau depuis leur projet Xcode ; les sauvegardes restent sur l'appareil.";
+"Reading the device…" = "Lecture de l'appareil…";
+"No ports installed on this device." = "Aucun portage installé sur cet appareil.";
+"Its Xcode project is not on this Mac. Create the port again in New port." = "Son projet Xcode n'est pas sur ce Mac. Recréez-le dans Nouveau portage.";
+"Could not renew: %@" = "Impossible de renouveler : %@";

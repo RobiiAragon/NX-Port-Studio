@@ -39,18 +39,25 @@ extension StudioModel {
     }
 
     func installPreparedProject() {
-        guard !isBusy else { return }
         guard let projectURL else {
             failure = t("Prepare or select the game's Xcode project first.")
             return
         }
+        deploy([projectURL])
+    }
+
+    /// Sign again and reinstall ports already on the device, from the Xcode projects
+    /// they were built from. A free provisioning profile lasts 7 days; this renews it.
+    func renew(_ ports: [InstalledPort]) {
+        deploy(ports.compactMap(preparedProject(for:)))
+    }
+
+    private func deploy(_ projects: [URL]) {
+        guard !isBusy, !projects.isEmpty else { return }
         guard let selected = selectedDevice, selected.canAttemptConnection else {
             failure = t("Connect and pair an iPhone or iPad with iOS 26 or later, and enable Developer Mode.")
             return
         }
-        // Keep game-sized copies beside the extracted game on its original volume.
-        let buildFolder = projectURL.deletingLastPathComponent().deletingLastPathComponent()
-        let derivedData = buildFolder.appendingPathComponent("StudioDeployment", isDirectory: true)
         let signingTeam = teamID
         failure = nil
         isBusy = true
@@ -58,31 +65,48 @@ extension StudioModel {
         stageName = "Xcode signing and device installation"
         stepName = ""
         stageIndex = 0
-        stageTotal = 0
+        stageTotal = projects.count > 1 ? projects.count : 0
         progress = nil
         let runID = UUID(); operationID = runID
         currentTask = Task { [self] in
+            var failed: [String] = []
             do {
                 let device = try await DeviceService.resolveConnection(selected: selected, using: runner)
                 try Task.checkCancellation()
                 guard operationID == runID else { throw CancellationError() }
                 if let index = devices.firstIndex(where: { $0.id == selected.id }) { devices[index] = device }
-                let plan = try DeviceService.deploymentPlan(projectURL: projectURL, teamID: signingTeam,
-                                                           device: device, derivedDataURL: derivedData)
                 UserDefaults.standard.set(signingTeam.trimmingCharacters(in: .whitespacesAndNewlines).uppercased(), forKey: "teamID")
-                appendLog(plan.buildCommand.redactedDescription)
-                let app = try await DeviceService.buildAndInstall(plan, using: runner) { [weak self] line in
-                    Task { @MainActor in
-                        guard let self, self.operationID == runID else { return }
-                        self.appendLog(line)
+                for (index, projectURL) in projects.enumerated() {
+                    // Keep game-sized copies beside the extracted game on its original volume.
+                    let buildFolder = projectURL.deletingLastPathComponent().deletingLastPathComponent()
+                    let derivedData = buildFolder.appendingPathComponent("StudioDeployment", isDirectory: true)
+                    if projects.count > 1 { stageIndex = index + 1; stepName = buildFolder.lastPathComponent }
+                    do {
+                        let plan = try DeviceService.deploymentPlan(projectURL: projectURL, teamID: signingTeam,
+                                                                   device: device, derivedDataURL: derivedData)
+                        appendLog(plan.buildCommand.redactedDescription)
+                        let app = try await DeviceService.buildAndInstall(plan, using: runner) { [weak self] line in
+                            Task { @MainActor in
+                                guard let self, self.operationID == runID else { return }
+                                self.appendLog(line)
+                            }
+                        }
+                        try Task.checkCancellation()
+                        guard operationID == runID else { throw CancellationError() }
+                        completedURL = app
+                        appendLog("Installed \(buildFolder.lastPathComponent) on \(device.name).")
+                    } catch let error where !(error is CancellationError) && projects.count > 1 {
+                        failed.append(buildFolder.lastPathComponent)
+                        appendLog(error.localizedDescription)
                     }
                 }
-                try Task.checkCancellation()
-                guard operationID == runID else { throw CancellationError() }
-                completedURL = app
-                status = "Installed on device"
-                progress = 1
-                appendLog("Installed on \(device.name).")
+                if failed.isEmpty {
+                    status = "Installed on device"
+                    progress = 1
+                } else {
+                    failure = String(format: t("Could not renew: %@"), failed.joined(separator: ", "))
+                    status = "Installation failed"
+                }
             } catch is CancellationError {
                 guard operationID == runID else { return }
                 status = "Cancelled"
@@ -97,7 +121,44 @@ extension StudioModel {
             operationID = UUID()
             isBusy = false
             currentTask = nil
+            await refreshInstalledPorts()
         }
+    }
+
+    func refreshInstalledPorts() async {
+        guard !isListingPorts else { return }
+        guard let selected = selectedDevice, selected.canAttemptConnection else { installedPorts = []; return }
+        isListingPorts = true
+        defer { isListingPorts = false }
+        do {
+            // The device list is passive; ask the selected device directly, as installation does.
+            let device = selected.canInstall ? selected : try await DeviceService.resolveConnection(selected: selected, using: runner)
+            if let index = devices.firstIndex(where: { $0.id == device.id }) { devices[index] = device }
+            let ports = try await DeviceService.installedPorts(on: device)
+            if selectedDeviceID == device.id { installedPorts = ports }
+        } catch {
+            installedPorts = []
+            appendLog("Listing the ports on \(selected.name) failed: \(error.localizedDescription)")
+        }
+    }
+
+    private static let preparedProjectsKey = "preparedProjects"
+
+    /// Remember which Xcode project builds each title, so an installed port can be renewed.
+    func rememberPreparedProject(_ url: URL) {
+        guard let titleID = DeviceService.preparedTitleID(in: url) else { return }
+        var projects = UserDefaults.standard.dictionary(forKey: Self.preparedProjectsKey) as? [String: String] ?? [:]
+        guard projects[titleID] != url.path else { return }
+        projects[titleID] = url.path
+        UserDefaults.standard.set(projects, forKey: Self.preparedProjectsKey)
+    }
+
+    func preparedProject(for port: InstalledPort) -> URL? {
+        guard let path = (UserDefaults.standard.dictionary(forKey: Self.preparedProjectsKey) as? [String: String])?[port.titleID] else { return nil }
+        let url = URL(fileURLWithPath: path)
+        guard FileManager.default.fileExists(atPath: url.appendingPathComponent("project.pbxproj").path),
+              DeviceService.preparedTitleID(in: url) == port.titleID else { return nil }
+        return url
     }
 
     func openDevicesWindow() {

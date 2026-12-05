@@ -42,6 +42,7 @@ struct DevicesView: View {
                 Text(t("USB: unlock, trust this Mac and enable Developer Mode. Wi-Fi: pair first in Xcode, enable Connect via network and use the same network."))
                     .font(.system(size: 12)).foregroundStyle(StudioStyle.muted)
             }
+            if model.selectedDevice?.canAttemptConnection == true { InstalledPortsPanel(model: model) }
             StudioPanel {
                 VStack(alignment: .leading, spacing: 18) {
                     Text(t("Signing and installation")).font(.system(size: 16, weight: .medium))
@@ -68,7 +69,49 @@ struct DevicesView: View {
                 }
             }
             Text(t("Provisioning, memory capabilities and Apple account limits depend on your team. Xcode reports any signing or entitlement issue in Activity.")).font(.system(size: 12)).foregroundStyle(StudioStyle.muted)
-        }.task { await model.refreshDevices() }
+        }.task { await model.refreshDevices(); await model.refreshInstalledPorts() }
+        .onChange(of: model.selectedDeviceID) { Task { await model.refreshInstalledPorts() } }
+    }
+}
+
+/// The ports on the selected device, each renewable from the Xcode project it was built from.
+private struct InstalledPortsPanel: View {
+    @Bindable var model: StudioModel
+    var body: some View {
+        let renewable = model.installedPorts.filter { model.preparedProject(for: $0) != nil }
+        let teamReady = model.teamID.trimmingCharacters(in: .whitespacesAndNewlines).count == 10
+        StudioPanel {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    Text(t("Ports on this device")).font(.system(size: 16, weight: .medium))
+                    Spacer()
+                    if model.isListingPorts { ProgressView().controlSize(.small) }
+                    Button(t("Renew all")) { model.renew(renewable) }.buttonStyle(QuietButtonStyle())
+                        .disabled(model.isBusy || renewable.isEmpty || !teamReady)
+                }
+                Text(t("Apps signed with a free Apple account stop opening after 7 days. Renewing signs and installs them again from their Xcode project; saved games stay on the device."))
+                    .font(.system(size: 12)).foregroundStyle(StudioStyle.muted).fixedSize(horizontal: false, vertical: true)
+                if model.installedPorts.isEmpty {
+                    Text(t(model.isListingPorts ? "Reading the device…" : "No ports installed on this device.")).foregroundStyle(StudioStyle.muted)
+                } else {
+                    VStack(spacing: 0) {
+                        ForEach(model.installedPorts) { port in
+                            let project = model.preparedProject(for: port)
+                            HStack(spacing: 12) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(port.name).fontWeight(.medium)
+                                    Text(project == nil ? t("Its Xcode project is not on this Mac. Create the port again in New port.") : "\(port.version) · \(port.titleID)")
+                                        .font(.system(size: 12)).foregroundStyle(StudioStyle.muted)
+                                }
+                                Spacer()
+                                Button(t("Renew")) { model.renew([port]) }.buttonStyle(QuietButtonStyle())
+                                    .disabled(model.isBusy || project == nil || !teamReady)
+                            }.padding(.vertical, 8)
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

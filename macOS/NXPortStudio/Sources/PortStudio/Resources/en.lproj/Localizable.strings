@@ -505,3 +505,11 @@
 "Nextendo serves this game on another version. Pack that version in New port to play online." = "Nextendo serves this game on another version. Pack that version in New port to play online.";
 "Not on Nextendo now" = "Not on Nextendo now";
 "Nextendo lists this game but does not serve it now." = "Nextendo lists this game but does not serve it now.";
+"Ports on this device" = "Ports on this device";
+"Renew all" = "Renew all";
+"Renew" = "Renew";
+"Apps signed with a free Apple account stop opening after 7 days. Renewing signs and installs them again from their Xcode project; saved games stay on the device." = "Apps signed with a free Apple account stop opening after 7 days. Renewing signs and installs them again from their Xcode project; saved games stay on the device.";
+"Reading the device…" = "Reading the device…";
+"No ports installed on this device." = "No ports installed on this device.";
+"Its Xcode project is not on this Mac. Create the port again in New port." = "Its Xcode project is not on this Mac. Create the port again in New port.";
+"Could not renew: %@" = "Could not renew: %@";

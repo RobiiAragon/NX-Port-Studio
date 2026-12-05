@@ -170,6 +170,48 @@ public enum DeviceService {
                            developerModeEnabled: device.developerModeEnabled)
     }
 
+    /// The nxnative ports installed on a device: bundle IDs `org.nxnative.<titleid>` or
+    /// `org.nxnative.<team>.<titleid>`, as `defaultBundleIdentifierOverride` signs them.
+    public static func installedPorts(on device: AppleDevice, using runner: ProcessRunner = ProcessRunner()) async throws -> [InstalledPort] {
+        guard device.canInstall else { throw DeviceServiceError.unavailableDevice }
+        let temporary = FileManager.default.temporaryDirectory.appendingPathComponent("nxport-apps-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: temporary, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: temporary) }
+        let jsonURL = temporary.appendingPathComponent("apps.json")
+        let result = try await runner.run(ProcessCommand(executableURL: URL(fileURLWithPath: "/usr/bin/xcrun"), arguments: [
+            "devicectl", "device", "info", "apps", "--device", device.id, "--timeout", "30", "--json-output", jsonURL.path
+        ], environment: ToolEnvironment.values, redactedDescription: "xcrun devicectl device info apps — selected device"))
+        guard result.exitCode == 0 else { throw DeviceServiceError.commandFailed(String(result.output.suffix(4000))) }
+        return try parseInstalledPorts(Data(contentsOf: jsonURL))
+    }
+
+    public static func parseInstalledPorts(_ data: Data) throws -> [InstalledPort] {
+        guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let result = root["result"] as? [String: Any],
+              let apps = result["apps"] as? [[String: Any]] else { throw DeviceServiceError.invalidResponse }
+        return apps.compactMap { app -> InstalledPort? in
+            guard let bundleID = app["bundleIdentifier"] as? String,
+                  let titleID = portTitleID(bundleIdentifier: bundleID) else { return nil }
+            return InstalledPort(bundleIdentifier: bundleID, titleID: titleID, name: app["name"] as? String ?? titleID,
+                                 version: app["version"] as? String ?? "")
+        }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    static func portTitleID(bundleIdentifier: String) -> String? {
+        let parts = bundleIdentifier.lowercased().split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count == 3 || parts.count == 4, parts[0] == "org", parts[1] == "nxnative",
+              parts.count == 3 || parts[2].range(of: "^[a-z0-9]{10}$", options: .regularExpression) != nil,
+              let last = parts.last, last.range(of: "^[0-9a-f]{16}$", options: .regularExpression) != nil else { return nil }
+        return last.uppercased()
+    }
+
+    /// The title ID a prepared project builds, from its bundle identifier setting.
+    public static func preparedTitleID(in projectURL: URL) -> String? {
+        guard let text = try? String(contentsOf: projectURL.appendingPathComponent("project.pbxproj"), encoding: .utf8),
+              let match = text.firstMatch(of: /PRODUCT_BUNDLE_IDENTIFIER = "?(org\.nxnative\.[0-9A-Za-z.]+?)"?;/) else { return nil }
+        return portTitleID(bundleIdentifier: String(match.1))
+    }
+
     public static func deploymentPlan(projectURL: URL, teamID: String, device: AppleDevice,
                                       derivedDataURL: URL) throws -> DeploymentPlan {
         let team = teamID.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
@@ -616,6 +658,18 @@ private final class SchemeTargetParser: NSObject, XMLParserDelegate {
 
     func parser(_ parser: XMLParser, didEndElement elementName: String, namespaceURI: String?, qualifiedName qName: String?) {
         if elementName == "BuildAction" { inBuildAction = false }
+    }
+}
+
+/// A port installed on a device, found by its nxnative bundle identifier.
+public struct InstalledPort: Identifiable, Hashable, Sendable {
+    public var bundleIdentifier: String
+    public var titleID: String
+    public var name: String
+    public var version: String
+    public var id: String { bundleIdentifier }
+    public init(bundleIdentifier: String, titleID: String, name: String, version: String) {
+        self.bundleIdentifier = bundleIdentifier; self.titleID = titleID; self.name = name; self.version = version
     }
 }
 
