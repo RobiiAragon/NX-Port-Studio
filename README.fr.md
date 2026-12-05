@@ -18,7 +18,7 @@ L'interface démarre en espagnol. Son sélecteur propose aussi l'anglais, le fra
 
 ![Bibliothèque — ports installés, mon compte Nextendo et l'état Nextendo de chaque jeu](docs/images/fr/studio-library.jpg)
 
-J'ai masqué les icônes des jeux dans la Bibliothèque : elles appartiennent à leurs éditeurs.
+Dans la capture de la Bibliothèque, j'ai remplacé le nom, la version et l'identifiant du jeu sélectionné, ainsi que toutes les icônes, par des éléments génériques : les jeux appartiennent à leurs éditeurs.
 
 | Nouveau portage | Catalogue des services Nextendo |
 | :---: | :---: |

@@ -24,7 +24,7 @@ Tomé estas capturas de la app funcionando en macOS, en español.
 
 ![Biblioteca — ports instalados, mi cuenta de Nextendo y el estado de Nextendo de cada juego](docs/images/es/studio-library.jpg)
 
-Tapé los iconos de los juegos en la Biblioteca: pertenecen a sus editores.
+En la captura de la Biblioteca cambié el nombre, la versión y el ID del juego seleccionado, y todos los iconos, por marcadores genéricos: los juegos pertenecen a sus editores.
 
 | Nuevo port | Catálogo de servicios de Nextendo |
 | :---: | :---: |

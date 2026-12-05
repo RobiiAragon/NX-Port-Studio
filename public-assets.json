@@ -29,8 +29,8 @@
     },
     {
       "path": "docs/images/en/studio-library.jpg",
-      "sha256": "47d1505e094998d147268b8b8e6fa45b223d1c59264a51a37ce42802923a4e9b",
-      "provenance": "Studio 1.8.0 Library captured from my Mac in English; the game icons on the tiles are covered with flat neutral boxes, and only my own profile picture shows."
+      "sha256": "0ed04e76197bcf8fbb0923dc28465bf0d7bfd9c76fc679c4a71485491ee34dfd",
+      "provenance": "Studio 1.8.0 Library captured from my Mac in English; the focused game's name, version and title ID are redrawn as placeholders, every game icon is a neutral tile with a controller glyph, and only my own profile picture shows."
     },
     {
       "path": "docs/images/en/studio-new-port.jpg",
@@ -44,8 +44,8 @@
     },
     {
       "path": "docs/images/es/studio-library.jpg",
-      "sha256": "1a75056e0298cff35336baa2e63495a11b46f6ffa975b4d136c62471535436f2",
-      "provenance": "Studio 1.8.0 Library captured from my Mac in Spanish; the game icons on the tiles are covered with flat neutral boxes, and only my own profile picture shows."
+      "sha256": "ad3e03889df1bba8da2893a223191eb754ab480a753a47a8fa9ab3ccb1aef84a",
+      "provenance": "Studio 1.8.0 Library captured from my Mac in Spanish; the focused game's name, version and title ID are redrawn as placeholders, every game icon is a neutral tile with a controller glyph, and only my own profile picture shows."
     },
     {
       "path": "docs/images/es/studio-new-port.jpg",
@@ -59,8 +59,8 @@
     },
     {
       "path": "docs/images/fr/studio-library.jpg",
-      "sha256": "07130bc5e1702bd423328c778fa0ef3ac621ef04a66f6455e0df190dca50e237",
-      "provenance": "Studio 1.8.0 Library captured from my Mac in French; the game icons on the tiles are covered with flat neutral boxes, and only my own profile picture shows."
+      "sha256": "a03064216b4ce1279f0ff2a8336518f9fc6dcaf57a894c3358c2cd997126df40",
+      "provenance": "Studio 1.8.0 Library captured from my Mac in French; the focused game's name, version and title ID are redrawn as placeholders, every game icon is a neutral tile with a controller glyph, and only my own profile picture shows."
     },
     {
       "path": "docs/images/fr/studio-new-port.jpg",
@@ -74,8 +74,8 @@
     },
     {
       "path": "docs/images/ja/studio-library.jpg",
-      "sha256": "a705c1bbff78b0fa3446ea3d706ca9c204ff6a9f99178b40cfe30922e4462ddf",
-      "provenance": "Studio 1.8.0 Library captured from my Mac in Japanese; the game icons on the tiles are covered with flat neutral boxes, and only my own profile picture shows."
+      "sha256": "e723efbc8b9376269a3031be7035942c5f18202fec5d7767c2b16032a613694c",
+      "provenance": "Studio 1.8.0 Library captured from my Mac in Japanese; the focused game's name, version and title ID are redrawn as placeholders, every game icon is a neutral tile with a controller glyph, and only my own profile picture shows."
     },
     {
       "path": "docs/images/ja/studio-new-port.jpg",
@@ -89,8 +89,8 @@
     },
     {
       "path": "docs/images/zh-Hans/studio-library.jpg",
-      "sha256": "01ceca0032d060ebf80634e00992a9d35f6ddb57ad5df9f6dde889f3e2c28a7a",
-      "provenance": "Studio 1.8.0 Library captured from my Mac in Simplified Chinese; the game icons on the tiles are covered with flat neutral boxes, and only my own profile picture shows."
+      "sha256": "1ee006ff77d27db3a27f0f6e4748bc0537b0d50d4e125f68d2ffe6b75ca1c0ee",
+      "provenance": "Studio 1.8.0 Library captured from my Mac in Simplified Chinese; the focused game's name, version and title ID are redrawn as placeholders, every game icon is a neutral tile with a controller glyph, and only my own profile picture shows."
     },
     {
       "path": "docs/images/zh-Hans/studio-new-port.jpg",
