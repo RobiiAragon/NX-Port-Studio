@@ -25,6 +25,7 @@ struct SavedGamesView: View {
                         Picker(t("Game"), selection: $model.selectedSavePortID) {
                             ForEach(model.savePorts) { port in Text(verbatim: port.name).tag(port.id) }
                         }
+                        .launcherPicker($model.selectedSavePortID, model.savePorts.map(\.id))
                         .onChange(of: model.selectedSavePortID) {
                             model.selectedSaveSlot = .primary
                             model.saveArchiveMessage = nil; model.saveArchiveError = nil; model.lastSaveBackupURL = nil
@@ -35,6 +36,7 @@ struct SavedGamesView: View {
                                 Text(t("Main save")).tag(SaveSlot.primary)
                                 Text(t("Device save")).tag(SaveSlot.device)
                             }
+                            .launcherPicker($model.selectedSaveSlot, [.primary, .device])
                             Text((port.stateURL.appendingPathComponent(model.selectedSaveSlot.rawValue).path as NSString).abbreviatingWithTildeInPath)
                                 .font(.caption).foregroundStyle(StudioStyle.muted).textSelection(.enabled)
                             ViewThatFits(in: .horizontal) {

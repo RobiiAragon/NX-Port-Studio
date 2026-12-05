@@ -7,22 +7,35 @@ enum LibraryScreen: Equatable { case home, friends }
 enum LibraryRow: Equatable { case games, shortcuts }
 enum LibraryFriendsSection: CaseIterable, Equatable { case friends, received, sent, add }
 
-/// The round buttons under the games.
+/// The round buttons under the games: the friends screen, each Studio screen, full screen.
 enum LibraryShortcut: CaseIterable, Equatable {
-    case friends, newPort, saves, nextendo, fullScreen
+    case friends, newPort, saves, nextendo, devices, firmware, environment, activity, fullScreen
     var icon: String {
         switch self {
         case .friends: "person.2.fill"
-        case .newPort: "plus"
-        case .saves: "externaldrive.fill"
-        case .nextendo: "network"
         case .fullScreen: "arrow.up.left.and.arrow.down.right"
+        default: page?.icon ?? "circle"
+        }
+    }
+
+    /// The Studio screen it opens; nil for Friends and Full screen.
+    var page: StudioPage? {
+        switch self {
+        case .friends, .fullScreen: nil
+        case .newPort: .create
+        case .saves: .saves
+        case .nextendo: .nextendo
+        case .devices: .devices
+        case .firmware: .firmware
+        case .environment: .environment
+        case .activity: .log
         }
     }
 }
 
-/// The keys the Library answers, whatever sends them (the keyboard now, a controller later).
-enum LibraryKey: Equatable { case left, right, up, down, activate, alternate, back, fullScreen }
+/// The keys the launcher answers, from the keyboard or a controller (LauncherInput.swift).
+/// `friends` is the controller's Y button: it opens and closes the friends screen.
+enum LibraryKey: Equatable { case left, right, up, down, activate, alternate, back, fullScreen, friends }
 
 /// The Library page: Studio as a front end for the Mac ports already installed. Each
 /// port runs, signs in to Nextendo and reads its bundled routes by itself; Studio only
@@ -55,6 +68,10 @@ extension StudioModel {
         switch (libraryScreen, key) {
         case (_, .fullScreen):
             setLibraryFullScreen(!libraryFullScreen)
+        case (.home, .friends):
+            libraryScreen = .friends
+        case (.friends, .friends):
+            libraryScreen = .home
         case (.friends, .up), (.friends, .down):
             let sections = LibraryFriendsSection.allCases
             let index = sections.firstIndex(of: libraryFriendsSection) ?? 0
@@ -88,16 +105,8 @@ extension StudioModel {
         switch shortcut {
         case .friends: libraryScreen = .friends
         case .fullScreen: setLibraryFullScreen(!libraryFullScreen)
-        case .newPort: leaveLibrary(to: .create)
-        case .saves: leaveLibrary(to: .saves)
-        case .nextendo: leaveLibrary(to: .nextendo)
+        default: if let page = shortcut.page { open(page) }
         }
-    }
-
-    func leaveLibrary(to page: StudioPage) {
-        setLibraryFullScreen(false)
-        libraryScreen = .home
-        self.page = page
     }
 
     /// The friend list as the friends screen shows it: best friends first, then online
@@ -152,12 +161,62 @@ extension StudioModel {
     func refreshLibraryFriends() async {
         refreshNextendoAgentState()
         await refreshNextendoFriends()
+        Task { await loadNextendoAvatars() }
+    }
+
+    /// The players the Library shows: the account, its friends and both kinds of request.
+    var nextendoAvatarPIDs: [UInt64] {
+        var seen = Set<UInt64>()
+        let people = (nextendoFriends?.friends ?? []) + (nextendoFriends?.requests ?? []) + (nextendoFriends?.sent ?? [])
+        return ([nextendoAccount?.identity?.pid].compactMap { $0 } + people.map(\.pid)).filter { $0 > 0 && seen.insert($0).inserted }
+    }
+
+    /// Profile pictures for `nextendoAvatarPIDs`: the cached ones at once, then the stale or
+    /// missing ones from Nextendo, a few at a time. The service keeps each one for a while,
+    /// so the minute's friends refresh does not fetch them again.
+    func loadNextendoAvatars() async {
+        guard !isLoadingNextendoAvatars else { return }
+        isLoadingNextendoAvatars = true; defer { isLoadingNextendoAvatars = false }
+        let pids = nextendoAvatarPIDs, service = nextendoAvatars
+        let clientID = nextendoClientID.trimmingCharacters(in: .whitespacesAndNewlines)
+        for pid in pids where nextendoAvatarImages[pid] == nil {
+            if let data = await service.cached(pid) { setNextendoAvatar(pid, data) }
+        }
+        var next = pids.makeIterator()
+        await withTaskGroup(of: (UInt64, Data?).self) { group in
+            func add() -> Bool {
+                guard let pid = next.next() else { return false }
+                group.addTask { (pid, await service.picture(for: pid, clientID: clientID)) }
+                return true
+            }
+            for _ in 0..<4 where !add() { break }
+            while let (pid, data) = await group.next() {
+                setNextendoAvatar(pid, data)
+                _ = add()
+            }
+        }
+    }
+
+    private func setNextendoAvatar(_ pid: UInt64, _ data: Data?) {
+        if let data, let image = NSImage(data: data) {
+            nextendoAvatarImages[pid] = image
+        } else if data == nil, nextendoAvatarImages[pid] != nil {
+            nextendoAvatarImages[pid] = nil
+        }
     }
 
     var libraryFriendsOnline: Int? { nextendoFriends.map { $0.friends.filter(\.isOnline).count } }
 
-    /// The Library alone in the window; the window goes full screen too, and leaves it on
-    /// the way out only when the Library put it there.
+    /// The window entered or left full screen by itself (its green button, the View menu):
+    /// the launcher follows it.
+    func windowFullScreenChanged(_ on: Bool) {
+        guard on != libraryFullScreen else { return }
+        libraryFullScreen = on
+        libraryOwnsWindowFullScreen = false
+    }
+
+    /// The launcher in full screen: the window fills the display and the Library's tiles
+    /// grow. It leaves the window's full screen on the way out only when it put it there.
     func setLibraryFullScreen(_ on: Bool) {
         guard on != libraryFullScreen else { return }
         libraryFullScreen = on

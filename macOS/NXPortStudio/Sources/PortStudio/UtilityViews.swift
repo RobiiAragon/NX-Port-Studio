@@ -33,7 +33,7 @@ struct DevicesView: View {
                                     Text(t(device.canInstall ? "Ready" : !device.isConnected ? "Disconnected" : !device.isPaired ? "Pairing required" : !device.supportsRequiredOS ? "iOS 26 required" : "Enable Developer Mode")).font(.system(size: 12)).foregroundStyle(device.canInstall ? .white : StudioStyle.muted)
                                     Image(systemName: device.id == model.selectedDeviceID ? "checkmark.circle.fill" : "circle")
                                 }.padding(12).background(device.id == model.selectedDeviceID ? StudioStyle.raised : .clear, in: RoundedRectangle(cornerRadius: 9))
-                            }.buttonStyle(.plain).disabled(model.isBusy)
+                            }.buttonStyle(.launcherPlain).disabled(model.isBusy)
                         }
                     }
                 }
@@ -49,7 +49,7 @@ struct DevicesView: View {
                     HStack(alignment: .top, spacing: 24) {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(t("Apple Developer Team ID")).font(.system(size: 12)).foregroundStyle(StudioStyle.muted)
-                            TextField("ABCDEFGHIJ", text: $model.teamID).textFieldStyle(.plain).font(.system(size: 14, design: .monospaced)).padding(10).background(StudioStyle.raised, in: RoundedRectangle(cornerRadius: 7)).frame(width: 200).disabled(model.isBusy)
+                            TextField("ABCDEFGHIJ", text: $model.teamID).textFieldStyle(.plain).font(.system(size: 14, design: .monospaced)).padding(10).background(StudioStyle.raised, in: RoundedRectangle(cornerRadius: 7)).frame(width: 200).disabled(model.isBusy).launcherField()
                             Text(t("Xcode → Settings → Accounts → Team")).font(.system(size: 12)).foregroundStyle(StudioStyle.muted)
                         }
                         VStack(alignment: .leading, spacing: 8) {
@@ -110,8 +110,8 @@ struct EnvironmentView: View {
                     HStack {
                         Button(t("Use another nxnative checkout")) { model.chooseRepository() }.buttonStyle(QuietButtonStyle()).disabled(model.isBusy)
                         Spacer()
-                        Button(t("Install Xcode")) { model.openURL("https://apps.apple.com/app/xcode/id497799835") }.buttonStyle(.plain)
-                        Button(t("Homebrew")) { model.openURL("https://brew.sh") }.buttonStyle(.plain)
+                        Button(t("Install Xcode")) { model.openURL("https://apps.apple.com/app/xcode/id497799835") }.buttonStyle(.launcherPlain)
+                        Button(t("Homebrew")) { model.openURL("https://brew.sh") }.buttonStyle(.launcherPlain)
                     }
                 }
             }
@@ -143,7 +143,7 @@ struct ActivityView: View {
             HStack {
                 Text(t("Detailed tool logs are also kept beside the game in its *_build/logs folder.")).font(.system(size: 12)).foregroundStyle(StudioStyle.muted)
                 Spacer()
-                if !model.gamePath.isEmpty { Button(t("Open game folder")) { NSWorkspace.shared.open(URL(fileURLWithPath: model.gamePath)) }.buttonStyle(.plain) }
+                if !model.gamePath.isEmpty { Button(t("Open game folder")) { NSWorkspace.shared.open(URL(fileURLWithPath: model.gamePath)) }.buttonStyle(.launcherPlain) }
             }
         }
     }
