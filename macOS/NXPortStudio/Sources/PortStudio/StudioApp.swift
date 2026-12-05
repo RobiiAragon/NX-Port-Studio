@@ -90,9 +90,11 @@ final class StudioAppDelegate: NSObject, NSApplicationDelegate {
         Task {
             async let account: Void = model.reloadNextendoAccount()
             async let agent: Void = model.renewNextendoAgentIfUpdated()
+            async let catalog: Void = model.loadNextendoCatalog()
             await model.initialize()
             await account
             await agent
+            await catalog
         }
         model.localRelaySupervisor = Task { await model.keepLocalDiscoveryRelayRunning() }
         model.updateTask = Task { await model.checkForUpdatesPeriodically() }

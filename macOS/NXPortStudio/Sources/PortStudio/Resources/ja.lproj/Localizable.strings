@@ -499,3 +499,9 @@
 "The update's signature is not valid, so it was not installed." = "アップデートの署名が無効なため、インストールしませんでした。";
 "This copy of Studio is not signed by a developer team, so it cannot verify and install updates by itself." = "この Studio は開発チームによって署名されていないため、アップデートを自分で検証・インストールできません。";
 "While Studio runs, a Switch on this network finds rooms hosted by an iPhone or iPad (LAN discovery on UDP 30000, LDN on UDP 11452). Only discovery is relayed; gameplay connects the devices directly." = "Studio の実行中は、このネットワーク上の Switch が iPhone や iPad で作成されたルームを見つけられます(LAN 検出は UDP 30000、LDN は UDP 11452)。中継するのは検出だけで、プレイ中は端末どうしが直接つながります。";
+"Nextendo online" = "Nextendoでオンライン";
+"Nextendo accepts this version, and Studio's builds set up its online service. Whether the game plays online is checked game by game." = "Nextendoはこのバージョンに対応しており、Studioのビルドがオンラインサービスを準備します。オンラインで遊べるかはゲームごとに確認しています。";
+"Nextendo needs version %@" = "Nextendoにはバージョン%@が必要";
+"Nextendo serves this game on another version. Pack that version in New port to play online." = "Nextendoはこのゲームを別のバージョンで提供しています。オンラインで遊ぶには「新しい移植アプリ」でそのバージョンをパックしてください。";
+"Not on Nextendo now" = "現在Nextendo非対応";
+"Nextendo lists this game but does not serve it now." = "Nextendoはこのゲームを掲載していますが、現在は提供していません。";

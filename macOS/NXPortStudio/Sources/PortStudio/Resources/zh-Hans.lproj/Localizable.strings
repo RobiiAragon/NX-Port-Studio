@@ -499,3 +499,9 @@
 "The update's signature is not valid, so it was not installed." = "该更新的签名无效,因此未安装。";
 "This copy of Studio is not signed by a developer team, so it cannot verify and install updates by itself." = "此 Studio 副本未由开发团队签名,无法自行验证和安装更新。";
 "While Studio runs, a Switch on this network finds rooms hosted by an iPhone or iPad (LAN discovery on UDP 30000, LDN on UDP 11452). Only discovery is relayed; gameplay connects the devices directly." = "Studio 运行时,此网络中的 Switch 可以找到在 iPhone 或 iPad 上创建的房间(LAN 发现使用 UDP 30000,LDN 使用 UDP 11452)。仅转发发现信息,游戏时设备之间直接连接。";
+"Nextendo online" = "Nextendo 在线";
+"Nextendo accepts this version, and Studio's builds set up its online service. Whether the game plays online is checked game by game." = "Nextendo 接受此版本，Studio 的构建会准备其在线服务。游戏能否在线游玩需逐个游戏确认。";
+"Nextendo needs version %@" = "Nextendo 需要版本 %@";
+"Nextendo serves this game on another version. Pack that version in New port to play online." = "Nextendo 为此游戏的另一个版本提供服务。请在“新建移植应用”中打包该版本以在线游玩。";
+"Not on Nextendo now" = "目前不在 Nextendo 上";
+"Nextendo lists this game but does not serve it now." = "Nextendo 列出了此游戏，但目前不提供服务。";

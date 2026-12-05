@@ -509,3 +509,9 @@
 "The update's signature is not valid, so it was not installed." = "La firma de la actualización no es válida, así que no se instaló.";
 "This copy of Studio is not signed by a developer team, so it cannot verify and install updates by itself." = "Esta copia de Studio no está firmada por un equipo de desarrollo, así que no puede verificar ni instalar actualizaciones por sí sola.";
 "While Studio runs, a Switch on this network finds rooms hosted by an iPhone or iPad (LAN discovery on UDP 30000, LDN on UDP 11452). Only discovery is relayed; gameplay connects the devices directly." = "Mientras Studio está abierto, una Switch de esta red encuentra las salas creadas en un iPhone o iPad (descubrimiento LAN en UDP 30000, LDN en UDP 11452). Solo se retransmite el descubrimiento; la partida conecta los dispositivos directamente.";
+"Nextendo online" = "Online con Nextendo";
+"Nextendo accepts this version, and Studio's builds set up its online service. Whether the game plays online is checked game by game." = "Nextendo acepta esta versión y las compilaciones de Studio preparan su servicio en línea. Si el juego funciona en línea se comprueba juego por juego.";
+"Nextendo needs version %@" = "Nextendo pide la versión %@";
+"Nextendo serves this game on another version. Pack that version in New port to play online." = "Nextendo da servicio a este juego en otra versión. Empaqueta esa versión en Nuevo port para jugar en línea.";
+"Not on Nextendo now" = "Sin Nextendo por ahora";
+"Nextendo lists this game but does not serve it now." = "Nextendo tiene este juego en su lista, pero ahora no le da servicio.";
