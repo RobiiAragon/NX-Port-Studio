@@ -42,6 +42,7 @@ struct FirmwareView: View {
                                 .tag(imported.directoryURL.path)
                         }
                     }.labelsHidden().disabled(model.isBusy)
+                        .launcherPicker($model.selectedFirmwarePath, [""] + model.importedFirmware.map(\.directoryURL.path))
                     if let selected = model.selectedFirmware {
                         HStack(spacing: 12) {
                             Label(selected.catalog.firmwareVersion, systemImage: "checkmark.seal")
@@ -61,7 +62,7 @@ struct FirmwareView: View {
                         }
                         Text((selected.directoryURL.path as NSString).abbreviatingWithTildeInPath).font(.system(size: 11)).foregroundStyle(StudioStyle.muted)
                             .lineLimit(2).truncationMode(.middle).textSelection(.enabled)
-                        Button(t("Show imported resources")) { NSWorkspace.shared.open(selected.directoryURL) }.buttonStyle(.plain)
+                        Button(t("Show imported resources")) { NSWorkspace.shared.open(selected.directoryURL) }.buttonStyle(.launcherPlain)
                     } else {
                         Text(t(model.selectedFirmwarePath.isEmpty ? "No firmware resources selected. Imported dumps stay on this Mac and can be selected for later ports." : "The selected firmware import is missing. Import it again or select the built-in fallback."))
                             .font(.system(size: 12)).foregroundStyle(StudioStyle.muted).fixedSize(horizontal: false, vertical: true)

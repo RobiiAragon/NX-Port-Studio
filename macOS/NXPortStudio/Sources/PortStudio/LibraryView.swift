@@ -3,62 +3,19 @@ import Combine
 import SwiftUI
 import PortCore
 
-/// Installed Mac ports laid out as a console home menu, in Studio's own look: the player and
-/// friends online at the top left, the time at the top right; the focused game's name over
-/// a row of large tiles, the most recently played first; a row of round shortcuts under it;
-/// the keys at the bottom. A friends screen (the friend list, received and sent requests)
-/// opens from the avatar or the Friends shortcut. Arrow keys move between and along the rows,
-/// Return opens, Option-Return opens a port's settings window, F toggles full screen and
-/// Escape goes back. The ports never need Studio: it opens them as Finder or the Dock would.
+/// The Library, Studio's home: installed Mac ports laid out as a console home menu, in
+/// Studio's own look. The focused game's name over a row of large tiles, the most recently
+/// played first; a row of round shortcuts under it that open the friends screen and every
+/// Studio screen. The launcher (StudioView) puts the top bar above it and the key hints
+/// below. The ports never need Studio: it opens them as Finder or the Dock would.
 struct LibraryView: View {
     @Bindable var model: StudioModel
-    @FocusState private var focused: Bool
-    private let workspace = NSWorkspace.shared.notificationCenter
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            LibraryTopBar(model: model)
-            switch model.libraryScreen {
-            case .home: LibraryHome(model: model)
-            case .friends: LibraryFriendsScreen(model: model)
-            }
-            LibraryHintBar(model: model).padding(.top, model.libraryFullScreen ? 0 : 22)
-            if !model.libraryFullScreen {
-                Text(t("Each port runs by itself, with its own Nextendo sign-in and online routes. Studio only opens it, as Finder or the Dock would. Hold Option while you click Play to open the settings window of a port built before Studio could ask for it."))
-                    .font(.footnote).foregroundStyle(StudioStyle.muted).padding(.top, 14)
-            }
+        switch model.libraryScreen {
+        case .home: LibraryHome(model: model)
+        case .friends: LibraryFriendsScreen(model: model)
         }
-        .focusable()
-        .focusEffectDisabled()
-        .focused($focused)
-        .onKeyPress(phases: .down) { press in model.handleLibraryKey(press) ? .handled : .ignored }
-        .onAppear { focused = true }
-        .task { await model.reloadLibrary() }
-        .task {
-            while !Task.isCancelled {
-                await model.refreshLibraryFriends()
-                try? await Task.sleep(for: .seconds(60))
-            }
-        }
-        .onReceive(workspace.publisher(for: NSWorkspace.didLaunchApplicationNotification)) { _ in model.refreshRunningLibraryPorts() }
-        // A port that quits has just been played: the row puts it first.
-        .onReceive(workspace.publisher(for: NSWorkspace.didTerminateApplicationNotification)) { _ in Task { await model.reloadLibrary() } }
-        .onChange(of: model.repositoryPath) { Task { await model.reloadLibrary() } }
-    }
-}
-
-private extension StudioModel {
-    func handleLibraryKey(_ press: KeyPress) -> Bool {
-        let key: LibraryKey? = switch press.key {
-        case .leftArrow: .left
-        case .rightArrow: .right
-        case .upArrow: .up
-        case .downArrow: .down
-        case .return: press.modifiers.contains(.option) ? .alternate : .activate
-        case .escape: .back
-        default: press.characters.lowercased() == "f" && press.modifiers.isEmpty ? .fullScreen : nil
-        }
-        return key.map { handleLibraryKey($0) } ?? false
     }
 }
 
@@ -140,16 +97,21 @@ extension LibraryAvatar {
     }
 }
 
-private struct LibraryTopBar: View {
+/// The launcher's top bar, on every screen: my picture and the friends online on the left
+/// (they open the friends screen), a build in progress, and the time.
+struct LibraryTopBar: View {
     @Bindable var model: StudioModel
 
     var body: some View {
         HStack(spacing: 14) {
-            Button { model.libraryScreen = model.libraryScreen == .friends ? .home : .friends } label: {
+            Button {
+                if model.page != .library { model.goHome(); model.libraryScreen = .friends }
+                else { model.libraryScreen = model.libraryScreen == .friends ? .home : .friends }
+            } label: {
                 HStack(spacing: 10) {
                     ZStack(alignment: .topTrailing) {
                         LibraryAvatar(account: model, size: 42)
-                            .overlay(Circle().strokeBorder(model.libraryScreen == .friends ? StudioStyle.signal : .white.opacity(0.15), lineWidth: 2))
+                            .overlay(Circle().strokeBorder(model.page == .library && model.libraryScreen == .friends ? StudioStyle.signal : .white.opacity(0.15), lineWidth: 2))
                         if let pending = model.nextendoFriends?.requests.count, pending > 0 {
                             Text(verbatim: "\(pending)").font(.system(size: 10, weight: .bold)).foregroundStyle(.black)
                                 .frame(minWidth: 16, minHeight: 16).background(StudioStyle.signal, in: Circle()).offset(x: 4, y: -4)
@@ -171,11 +133,29 @@ private struct LibraryTopBar: View {
                 Text(String(format: t("%lld friends online"), online)).font(.system(size: 12)).foregroundStyle(StudioStyle.muted)
             }
             Spacer()
+            if model.isBusy || model.isPreparing { buildChip }
             TimelineView(.everyMinute) { context in
                 Text(context.date, format: .dateTime.hour().minute())
                     .font(.system(size: 20, weight: .medium)).monospacedDigit()
             }
         }
+    }
+}
+
+extension LibraryTopBar {
+    /// A build or preparation in progress, on any screen; it opens Activity.
+    private var buildChip: some View {
+        Button { model.open(.log) } label: {
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small)
+                Text(model.stageName.isEmpty ? t(model.status) : model.stageName).lineLimit(1)
+                if model.stageTotal > 0 { Text(verbatim: "\(model.stageIndex)/\(model.stageTotal)").monospacedDigit().foregroundStyle(StudioStyle.muted) }
+            }
+            .font(.system(size: 12)).padding(.horizontal, 12).frame(height: 30)
+            .background(StudioStyle.raised, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .help(t("Activity"))
     }
 }
 
@@ -186,7 +166,7 @@ private struct LibraryHome: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if model.libraryFullScreen { Spacer(minLength: 20) }
+            Spacer(minLength: 12)
             if model.isLoadingLibrary && model.libraryPorts.isEmpty {
                 ProgressView(t("Finding installed ports…")).frame(maxWidth: .infinity, minHeight: 300)
             } else if model.libraryPorts.isEmpty {
@@ -194,15 +174,15 @@ private struct LibraryHome: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(t("No native ports found in Applications. Install a Mac port first."))
                             .foregroundStyle(StudioStyle.muted)
-                        Button(t("New port")) { model.leaveLibrary(to: .create) }.buttonStyle(QuietButtonStyle())
+                        Button(t("New port")) { model.open(.create) }.buttonStyle(QuietButtonStyle())
                     }
                 }.padding(.vertical, 40)
             } else {
-                LibraryTitle(model: model).padding(.top, 34)
+                LibraryTitle(model: model)
                 LibraryRowView(model: model)
             }
             LibraryShortcuts(model: model).padding(.top, 10)
-            if model.libraryFullScreen { Spacer(minLength: 20) }
+            Spacer(minLength: 12)
             if let message = model.libraryMessage {
                 Label(message, systemImage: "exclamationmark.circle").foregroundStyle(.orange).textSelection(.enabled).padding(.top, 12)
             }
@@ -248,7 +228,7 @@ private struct LibraryTitle: View {
     }
 
     private func rebuild(_ text: String) -> some View {
-        Button { model.leaveLibrary(to: .create) } label: {
+        Button { model.open(.create) } label: {
             Label(t("Rebuild to update its engine"), systemImage: "arrow.triangle.2.circlepath")
         }
         .buttonStyle(.plain).foregroundStyle(StudioStyle.signal).help(text)
@@ -325,19 +305,24 @@ private struct LibraryShortcuts: View {
     @Bindable var model: StudioModel
 
     var body: some View {
-        HStack(spacing: 26) {
+        let size: CGFloat = model.libraryFullScreen ? 62 : 52
+        HStack(spacing: model.libraryFullScreen ? 24 : 16) {
             Spacer()
             ForEach(Array(LibraryShortcut.allCases.enumerated()), id: \.offset) { index, shortcut in
                 let focused = model.libraryRow == .shortcuts && model.libraryShortcut == index
                 VStack(spacing: 8) {
                     Button { model.runLibraryShortcut(shortcut) } label: {
                         Image(systemName: shortcut == .fullScreen && model.libraryFullScreen ? "arrow.down.right.and.arrow.up.left" : shortcut.icon)
-                            .font(.system(size: 20, weight: .medium))
-                            .frame(width: 58, height: 58)
+                            .font(.system(size: size * 0.36, weight: .medium))
+                            .frame(width: size, height: size)
                             .background(StudioStyle.raised, in: Circle())
                             .overlay(Circle().strokeBorder(focused ? StudioStyle.signal : .white.opacity(0.08), lineWidth: focused ? 3 : 1))
                             .overlay(alignment: .topTrailing) {
                                 if shortcut == .friends, let pending = model.nextendoFriends?.requests.count, pending > 0 {
+                                    Circle().fill(StudioStyle.signal).frame(width: 12, height: 12)
+                                } else if shortcut == .activity && (model.isBusy || model.failure != nil) {
+                                    Circle().fill(model.failure != nil ? Color.orange : StudioStyle.signal).frame(width: 12, height: 12)
+                                } else if shortcut == .environment && (!model.missingRequirements.isEmpty || model.localRelayError != nil) {
                                     Circle().fill(StudioStyle.signal).frame(width: 12, height: 12)
                                 }
                             }
@@ -345,7 +330,9 @@ private struct LibraryShortcuts: View {
                     .buttonStyle(.plain)
                     .help(title(shortcut))
                     .accessibilityLabel(title(shortcut))
+                    // The name may be wider than its button; it never pushes the row apart.
                     Text(title(shortcut)).font(.system(size: 11)).foregroundStyle(focused ? .white : .clear).lineLimit(1).fixedSize()
+                        .frame(width: size)
                 }
             }
             Spacer()
@@ -355,10 +342,8 @@ private struct LibraryShortcuts: View {
     private func title(_ shortcut: LibraryShortcut) -> String {
         switch shortcut {
         case .friends: t("Friends")
-        case .newPort: t("New port")
-        case .saves: t("Saved games")
-        case .nextendo: t("Nextendo")
         case .fullScreen: model.libraryFullScreen ? t("Exit full screen") : t("Full screen")
+        default: t(shortcut.page?.rawValue ?? "")
         }
     }
 }
@@ -376,7 +361,7 @@ private struct LibraryFriendsScreen: View {
             content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .padding(.top, 28)
-        .frame(minHeight: 420, maxHeight: model.libraryFullScreen ? .infinity : nil, alignment: .top)
+        .frame(minHeight: 420, maxHeight: .infinity, alignment: .top)
     }
 
     private var sidebar: some View {
@@ -413,6 +398,7 @@ private struct LibraryFriendsScreen: View {
             Divider().padding(.vertical, 10)
             Toggle(t("Notify me when friends come online or send a request"), isOn: Binding(get: { model.nextendoNotifications },
                 set: { value in Task { await model.setNextendoNotifications(value) } }))
+                .toggleStyle(.launcherCheckbox)
                 .font(.system(size: 12)).disabled(model.isChangingNextendoNotifications || model.nextendoAgentState != .on)
             Button(t("Refresh")) { Task { await model.refreshLibraryFriends() } }
                 .buttonStyle(QuietButtonStyle()).disabled(model.isLoadingNextendoFriends).padding(.top, 8)
@@ -505,6 +491,7 @@ private struct LibraryFriendsScreen: View {
                     .textFieldStyle(.plain).font(.system(size: 16, design: .monospaced))
                     .padding(10).frame(maxWidth: 260)
                     .background(StudioStyle.raised, in: RoundedRectangle(cornerRadius: 8))
+                    .launcherField()
                     .onSubmit { Task { await model.sendLibraryFriendRequest() } }
                 Button(t("Send friend request")) { Task { await model.sendLibraryFriendRequest() } }
                     .buttonStyle(PrimaryButtonStyle())
@@ -521,7 +508,7 @@ private struct LibraryFriendsScreen: View {
     private func unavailable(_ text: String, action: String?) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(text).foregroundStyle(StudioStyle.muted).fixedSize(horizontal: false, vertical: true)
-            if let action { Button(action) { model.leaveLibrary(to: .nextendo) }.buttonStyle(QuietButtonStyle()) }
+            if let action { Button(action) { model.open(.nextendo) }.buttonStyle(QuietButtonStyle()) }
         }
         .padding(20).frame(maxWidth: 460, alignment: .leading)
         .background(StudioStyle.surface, in: RoundedRectangle(cornerRadius: 12))
@@ -548,31 +535,45 @@ private struct LibraryFriendsScreen: View {
 
 // MARK: Hints
 
-/// The keys the current screen answers, as Studio's own key caps; each one can be clicked.
-private struct LibraryHintBar: View {
+/// The keys the current screen answers, as Studio's own key caps, or the controller's
+/// buttons while a controller drives the launcher; each hint can be clicked.
+struct LibraryHintBar: View {
     @Bindable var model: StudioModel
 
     var body: some View {
         VStack(spacing: 0) {
             Rectangle().fill(.white.opacity(0.08)).frame(height: 1)
             HStack(spacing: 20) {
-                Image(systemName: "keyboard").foregroundStyle(StudioStyle.muted)
+                HStack(spacing: 8) {
+                    PortMark().frame(width: 22, height: 24).scaleEffect(0.75)
+                    Text(verbatim: "NX Port Studio").font(.system(size: 12, weight: .medium))
+                }
+                Image(systemName: pad ? "gamecontroller" : "keyboard").foregroundStyle(StudioStyle.muted)
+                    .help(model.controllerConnected ? t("A controller is connected.") : t("Connect a controller to drive the launcher from the couch."))
                 Spacer()
-                switch model.libraryScreen {
-                case .home:
-                    hint(["←", "→", "↑", "↓"], t("Choose"), nil)
-                    if model.libraryRow == .games, let port = model.selectedLibraryPort {
-                        let running = model.libraryPortIsRunning(port)
-                        if port.engine != nil && !running { hint(["⌥", "⏎"], t("Settings"), .alternate) }
-                        hint(["⏎"], running ? t("Show") : t("Play"), .activate)
-                    } else if model.libraryRow == .shortcuts {
-                        hint(["⏎"], t("Open"), .activate)
+                if model.page != .library {
+                    hint(move, t("Move"), nil)
+                    if model.launcherFocus.hasFocus { hint(activateKey, t("Select"), .activate) }
+                    hint(backKey, t("Back"), .back)
+                } else {
+                    switch model.libraryScreen {
+                    case .home:
+                        hint(move, t("Choose"), nil)
+                        if model.libraryRow == .games, let port = model.selectedLibraryPort {
+                            let running = model.libraryPortIsRunning(port)
+                            if port.engine != nil && !running { hint(pad ? [.symbol(model.controllerGlyphs.alternate)] : [.key("⌥"), .key("⏎")], t("Settings"), .alternate) }
+                            hint(activateKey, running ? t("Show") : t("Play"), .activate)
+                        } else if model.libraryRow == .shortcuts {
+                            hint(activateKey, t("Open"), .activate)
+                        }
+                        if pad { hint([.symbol(model.controllerGlyphs.friends)], t("Friends"), .friends) }
+                        if model.libraryFullScreen { hint(pad ? [.symbol(model.controllerGlyphs.menu)] : [.key("esc")], t("Exit full screen"), pad ? .fullScreen : .back) }
+                        else { hint(pad ? [.symbol(model.controllerGlyphs.menu)] : [.key("F")], t("Full screen"), .fullScreen) }
+                    case .friends:
+                        hint(pad ? [.symbol("dpad")] : [.key("↑"), .key("↓"), .key("→")], t("Choose"), nil)
+                        if model.launcherFocus.hasFocus { hint(activateKey, t("Select"), .activate) }
+                        hint(backKey, t("Back"), .back)
                     }
-                    if model.libraryFullScreen { hint(["esc"], t("Exit full screen"), .back) }
-                    else { hint(["F"], t("Full screen"), .fullScreen) }
-                case .friends:
-                    hint(["↑", "↓"], t("Choose"), nil)
-                    hint(["esc"], t("Back"), .back)
                 }
             }
             .padding(.vertical, 14)
@@ -580,18 +581,30 @@ private struct LibraryHintBar: View {
         .font(.system(size: 12))
     }
 
-    @ViewBuilder private func hint(_ keys: [String], _ label: String, _ key: LibraryKey?) -> some View {
+    private enum Cap: Hashable { case key(String), symbol(String) }
+
+    private var pad: Bool { model.controllerConnected && model.usingController }
+    private var move: [Cap] { pad ? [.symbol("dpad")] : [.key("←"), .key("→"), .key("↑"), .key("↓")] }
+    private var activateKey: [Cap] { pad ? [.symbol(model.controllerGlyphs.activate)] : [.key("⏎")] }
+    private var backKey: [Cap] { pad ? [.symbol(model.controllerGlyphs.back)] : [.key("esc")] }
+
+    @ViewBuilder private func hint(_ caps: [Cap], _ label: String, _ key: LibraryKey?) -> some View {
         let content = HStack(spacing: 6) {
-            ForEach(keys, id: \.self) { key in
-                Text(verbatim: key).font(.system(size: 11, weight: .semibold, design: .rounded))
-                    .padding(.horizontal, 6).frame(minWidth: 22, minHeight: 20)
-                    .background(StudioStyle.raised, in: RoundedRectangle(cornerRadius: 5))
-                    .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(.white.opacity(0.12)))
+            ForEach(caps, id: \.self) { cap in
+                switch cap {
+                case .key(let key):
+                    Text(verbatim: key).font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .padding(.horizontal, 6).frame(minWidth: 22, minHeight: 20)
+                        .background(StudioStyle.raised, in: RoundedRectangle(cornerRadius: 5))
+                        .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(.white.opacity(0.12)))
+                case .symbol(let name):
+                    Image(systemName: name).font(.system(size: 17)).frame(minHeight: 20)
+                }
             }
             Text(label).foregroundStyle(StudioStyle.muted)
         }
         if let key {
-            Button { model.handleLibraryKey(key) } label: { content }.buttonStyle(.plain).accessibilityLabel(label)
+            Button { model.handleLauncherKey(key) } label: { content }.buttonStyle(.plain).accessibilityLabel(label)
         } else {
             content.accessibilityElement(children: .combine)
         }

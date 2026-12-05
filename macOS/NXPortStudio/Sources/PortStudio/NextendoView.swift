@@ -69,7 +69,7 @@ struct NextendoView: View {
                         Text(t("Set your registered application's client ID before linking an account."))
                             .font(.system(size: 12)).foregroundStyle(StudioStyle.muted)
                         Spacer()
-                        Button(t("Application settings")) { showingApplicationSettings = true }.buttonStyle(.plain)
+                        Button(t("Application settings")) { showingApplicationSettings = true }.buttonStyle(.launcherPlain)
                     }
                 }
                 Text(t("Credentials stay in this Mac's Keychain. Signing in does not verify that a game can play online."))
@@ -104,7 +104,7 @@ struct NextendoView: View {
                     if model.isChangingNextendoAgent { ProgressView().controlSize(.small) }
                     Toggle(t("Keep Nextendo connected"), isOn: Binding(get: { model.nextendoAgentState == .on || model.nextendoAgentState == .needsApproval },
                                                                         set: { value in Task { await model.setNextendoAgent(enabled: value) } }))
-                        .toggleStyle(.switch).disabled(model.isChangingNextendoAgent || model.nextendoAgentState == .unavailable)
+                        .toggleStyle(.launcherSwitch).disabled(model.isChangingNextendoAgent || model.nextendoAgentState == .unavailable)
                 }
                 Text(agentDescription).font(.system(size: 12)).foregroundStyle(StudioStyle.muted).fixedSize(horizontal: false, vertical: true)
                 if model.nextendoAgentState == .needsApproval {
@@ -131,6 +131,7 @@ struct NextendoView: View {
                 }
                 Toggle(t("Notify me when friends come online or send a request"), isOn: Binding(get: { model.nextendoNotifications },
                                                                                                set: { value in Task { await model.setNextendoNotifications(value) } }))
+                    .toggleStyle(.launcherCheckbox)
                     .disabled(model.isChangingNextendoNotifications)
                 if let view = model.nextendoFriends {
                     if !view.requests.isEmpty {
@@ -184,7 +185,7 @@ struct NextendoView: View {
 
     private var applicationPanel: some View {
         StudioPanel {
-            DisclosureGroup(t("Application settings"), isExpanded: $showingApplicationSettings) {
+            DisclosureGroup(isExpanded: $showingApplicationSettings) {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(t("Use the client ID of your own registered Nextendo application. No client secret is required for this desktop sign-in."))
                         .font(.system(size: 12)).foregroundStyle(StudioStyle.muted)
@@ -192,15 +193,19 @@ struct NextendoView: View {
                         .textFieldStyle(.plain).font(.system(size: 12, design: .monospaced))
                         .padding(10).background(StudioStyle.raised, in: RoundedRectangle(cornerRadius: 7))
                         .disabled(accountActionsDisabled)
+                        .launcherField()
                     HStack {
                         Button(t("Open developer portal")) { model.openURL("https://nextendo.network/developers.html#/espace") }
                             .buttonStyle(QuietButtonStyle())
                         Button(t("Developer documentation")) { model.openURL("https://wiki.nextendo.network/developers") }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.launcherPlain)
                     }
                     Text(t("Requested permissions: identity, friends, presence, matchmaking and emulator status."))
                         .font(.system(size: 12)).foregroundStyle(StudioStyle.muted).fixedSize(horizontal: false, vertical: true)
                 }.padding(.top, 12)
+            } label: {
+                Text(t("Application settings"))
+                    .launcherTarget { showingApplicationSettings.toggle() }
             }.fontWeight(.medium)
         }
     }
@@ -236,8 +241,8 @@ struct NextendoView: View {
                     }
                     HStack(spacing: 10) {
                         Image(systemName: "magnifyingglass").foregroundStyle(StudioStyle.muted)
-                        TextField(t("Search games or title IDs"), text: $search).textFieldStyle(.plain)
-                        if !search.isEmpty { Button { search = "" } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.plain).accessibilityLabel(t("Clear search")) }
+                        TextField(t("Search games or title IDs"), text: $search).textFieldStyle(.plain).launcherField()
+                        if !search.isEmpty { Button { search = "" } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.launcherPlain).accessibilityLabel(t("Clear search")) }
                     }.padding(10).background(StudioStyle.raised, in: RoundedRectangle(cornerRadius: 7))
                     let games = filtered(catalog.games)
                     if games.isEmpty {

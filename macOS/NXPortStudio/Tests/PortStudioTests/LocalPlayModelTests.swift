@@ -47,15 +47,25 @@ private actor RelayServiceFixture: LocalDiscoveryRelaying {
         }
     }
 
-    func testOpeningPageDoesNotStartBridge() async {
+    func testBridgeStartsAtLaunchAndStartsAgainWhenItStops() async throws {
         let service = RelayServiceFixture()
         let model = model(service)
-        model.page = .localPlay
-        await model.refreshLocalDiscoveryRelay()
+        let supervisor = Task { await model.keepLocalDiscoveryRelayRunning(every: .milliseconds(20), longest: .milliseconds(40)) }
+        defer { supervisor.cancel() }
+        try await eventually { model.localRelaySnapshot.isRunning }
+        _ = await service.stop()                                 // the bridge stops by itself
+        try await eventually { await service.counts().0 == 2 && model.localRelaySnapshot.isRunning }
+        XCTAssertNil(model.localRelayError)
+    }
+
+    func testBridgeKeepsTryingAndShowsWhyItCannotStart() async throws {
+        let service = RelayServiceFixture(failure: .permissionDenied)
+        let model = model(service)
+        let supervisor = Task { await model.keepLocalDiscoveryRelayRunning(every: .milliseconds(10), longest: .milliseconds(20)) }
+        defer { supervisor.cancel() }
+        try await eventually { await service.counts().0 >= 3 }
         XCTAssertFalse(model.localRelaySnapshot.isRunning)
-        let counts = await service.counts()
-        XCTAssertEqual(counts.0, 0)
-        XCTAssertFalse(model.isStartingLocalRelay)
+        XCTAssertNotNil(model.localRelayError)
     }
 
     func testExplicitStartAndStopUpdateModel() async throws {
