@@ -124,6 +124,7 @@ The package script refuses to overwrite an existing destination. Its default loc
 3. Optionally import original system resources in **Firmware** and choose the catalog for new ports.
 4. Choose **Mac** or **iPhone / iPad**. For iOS, select a paired eligible device and enter your Xcode development Team ID.
 5. Create the port. Mac builds install directly in **Applications** and remove their temporary engine, extraction and build files. Updates replace only a verified port of the same game, and the port appears in **Library**. An iOS build is successful only after signing and IPA verification; **Install when finished** controls installation, not whether the export is signed.
+6. To renew iPhone ports, open **Devices**. **Ports on this device** lists the ports installed on the selected iPhone or iPad. **Renew** (or **Renew all**) signs and installs each one again from the Xcode project Studio built it from, before a free Apple account's 7-day profile runs out. Saves stay on the device. A port whose project is no longer on the Mac has to be created again. I renewed Super Mario Bros. Wonder on my iPhone this way.
 
 The interface starts in Spanish. Choose English, French, Japanese or Simplified Chinese on the **Environment** screen or in the Language menu. Interface and game languages are independent. Technical tool output retains its original language. Mac builds retain only the installed app; saves and runtime settings live in Application Support. iOS projects and extracted files remain beside the game for Xcode signing; IPA exports default to Downloads.
 

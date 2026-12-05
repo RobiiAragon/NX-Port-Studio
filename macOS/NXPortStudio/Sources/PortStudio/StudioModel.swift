@@ -68,6 +68,8 @@ final class StudioModel {
     @ObservationIgnored let miiRunner = ProcessRunner()
     var devices: [AppleDevice] = []
     var selectedDeviceID = ""
+    var installedPorts: [InstalledPort] = []
+    var isListingPorts = false
     var dependencies: [DependencyStatus] = []
     var isChecking = false
     var isDiscoveringDevices = false
@@ -82,7 +84,7 @@ final class StudioModel {
     var stageTotal = 0
     var progress: Double?
     var completedURL: URL?
-    var projectURL: URL?
+    var projectURL: URL? { didSet { if let projectURL { rememberPreparedProject(projectURL) } } }
     var pastedKeys = ""
     var showingKeysSheet = false
     var gameFiles: [URL] = []

@@ -505,3 +505,11 @@
 "Nextendo serves this game on another version. Pack that version in New port to play online." = "Nextendoはこのゲームを別のバージョンで提供しています。オンラインで遊ぶには「新しい移植アプリ」でそのバージョンをパックしてください。";
 "Not on Nextendo now" = "現在Nextendo非対応";
 "Nextendo lists this game but does not serve it now." = "Nextendoはこのゲームを掲載していますが、現在は提供していません。";
+"Ports on this device" = "このデバイスの移植アプリ";
+"Renew all" = "すべて更新";
+"Renew" = "更新";
+"Apps signed with a free Apple account stop opening after 7 days. Renewing signs and installs them again from their Xcode project; saved games stay on the device." = "無料のAppleアカウントで署名したアプリは7日後に開けなくなります。更新すると、Xcodeプロジェクトから再署名して再インストールします。セーブデータはデバイスに残ります。";
+"Reading the device…" = "デバイスを読み込み中…";
+"No ports installed on this device." = "このデバイスに移植アプリはインストールされていません。";
+"Its Xcode project is not on this Mac. Create the port again in New port." = "このMacにXcodeプロジェクトがありません。「新しい移植アプリ」で作り直してください。";
+"Could not renew: %@" = "更新できませんでした: %@";

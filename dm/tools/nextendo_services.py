@@ -8,7 +8,9 @@ import base64
 import hashlib
 import ipaddress
 import json
+import os
 import re
+import subprocess
 import urllib.request
 
 
@@ -174,6 +176,18 @@ def stage(source, destination, title_id):
     destination.mkdir(parents=True, exist_ok=True)
     for name in names: (destination / name).write_bytes(data[name])
     return destination
+
+
+def client_id():
+    """The registered Nextendo application client ID for in-game sign-in: DM_NEXTENDO_CLIENT_ID, else the one saved in Studio's Nextendo page.
+    Mac apps (dm/mac/pack_app.py) and iOS projects (build_ipa_from_nsp.py) read it here, so a port built outside Studio offers sign-in too.
+    It identifies the OAuth application (PKCE, no secret), so the app can link an account without Studio. None when unset or malformed."""
+    value = os.environ.get('DM_NEXTENDO_CLIENT_ID')
+    if value is None:
+        try: value = subprocess.run(['defaults', 'read', 'org.nxnative.portstudio', 'nextendoClientID'], capture_output=True, text=True, timeout=10).stdout
+        except (OSError, subprocess.SubprocessError): value = ''
+    value = value.strip()
+    return value if re.fullmatch(r'[A-Za-z0-9._-]{1,256}', value) and value not in ('nextendo-emulator', 'unregistered') else None
 
 
 if __name__ == '__main__':

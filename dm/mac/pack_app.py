@@ -128,14 +128,7 @@ def settings_rules(listed):   # DMSettings: what the launcher accepts as each se
 
 
 def nextendo_client_id():
-    """The registered Nextendo application client ID for in-game sign-in: DM_NEXTENDO_CLIENT_ID, else the one saved in Studio's Nextendo page.
-    It identifies the OAuth application (PKCE, no secret), so the app can link an account without Studio. None when unset or malformed."""
-    value = os.environ.get('DM_NEXTENDO_CLIENT_ID')
-    if value is None:
-        try: value = subprocess.run(['defaults', 'read', 'org.nxnative.portstudio', 'nextendoClientID'], capture_output=True, text=True, timeout=10).stdout
-        except (OSError, subprocess.SubprocessError): value = ''
-    value = value.strip()
-    return value if re.fullmatch(r'[A-Za-z0-9._-]{1,256}', value) and value not in ('nextendo-emulator', 'unregistered') else None
+    return nextendo_services.client_id()
 
 
 def info_plist(a, minos, icon, online=False):   # online: a public Nextendo service profile goes into the app (nextendo_snapshot)

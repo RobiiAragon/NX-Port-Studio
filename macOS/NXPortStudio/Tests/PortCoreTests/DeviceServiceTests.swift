@@ -2,6 +2,33 @@ import XCTest
 @testable import PortCore
 
 final class DeviceServiceTests: XCTestCase {
+    func testInstalledPortsAreTheNxnativeBundlesWithTheirTitleIDs() throws {
+        let json = #"""
+        {"result":{"apps":[
+          {"bundleIdentifier":"org.nxnative.abcde12345.010015100b514000","name":"Synthetic B","version":"1.2.1"},
+          {"bundleIdentifier":"org.nxnative.0100152000022000","name":"Synthetic A","version":"4.0.1"},
+          {"bundleIdentifier":"org.nxnative.portstudio","name":"Not a port"},
+          {"bundleIdentifier":"org.nxnative.toolong12345.0100152000022000","name":"Bad team"},
+          {"bundleIdentifier":"com.apple.mobilesafari","name":"Safari"}
+        ]}}
+        """#
+        let ports = try DeviceService.parseInstalledPorts(Data(json.utf8))
+        XCTAssertEqual(ports.map(\.name), ["Synthetic A", "Synthetic B"])
+        XCTAssertEqual(ports.map(\.titleID), ["0100152000022000", "010015100B514000"])
+        XCTAssertEqual(ports[1].version, "1.2.1")
+        XCTAssertThrowsError(try DeviceService.parseInstalledPorts(Data("{}".utf8)))
+    }
+
+    func testPreparedProjectNamesTheTitleItBuilds() throws {
+        let project = FileManager.default.temporaryDirectory.appendingPathComponent("prepared-\(UUID().uuidString)/DmIOS.xcodeproj")
+        try FileManager.default.createDirectory(at: project, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: project.deletingLastPathComponent()) }
+        try "\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = org.nxnative.010015100b514000;\n".write(to: project.appendingPathComponent("project.pbxproj"), atomically: true, encoding: .utf8)
+        XCTAssertEqual(DeviceService.preparedTitleID(in: project), "010015100B514000")
+        try "PRODUCT_BUNDLE_IDENTIFIER = com.example.game;\n".write(to: project.appendingPathComponent("project.pbxproj"), atomically: true, encoding: .utf8)
+        XCTAssertNil(DeviceService.preparedTitleID(in: project))
+    }
+
     func testModernCoreDeviceSchemaExcludesSimulatorsAndNonIOSDevices() throws {
         let json = #"""
         {"result":{"devices":[
